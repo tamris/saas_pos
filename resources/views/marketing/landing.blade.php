@@ -14,7 +14,8 @@
             </a>
 
             <nav class="hidden md:flex items-center gap-8 text-[13px] font-medium text-stone-500">
-                <a href="#fitur" class="hover:text-[#141A18] transition-colors">Fitur</a>
+                <a href="#aplikasi" class="hover:text-[#141A18] transition-colors">Apps Kasir</a>
+                <a href="#fitur" class="hover:text-[#141A18] transition-colors">Back Office</a>
                 <a href="#cara-kerja" class="hover:text-[#141A18] transition-colors">Cara Kerja</a>
                 <a href="#harga" class="hover:text-[#141A18] transition-colors">Harga</a>
             </nav>
@@ -142,6 +143,87 @@
                             <div class="text-[10px] uppercase tracking-wider text-stone-400">Telegram Owner</div>
                             <div class="mt-1 text-xs font-medium text-stone-200 leading-snug">&ldquo;Shift pagi tutup. Omzet +18% vs kemarin.&rdquo;</div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Interactive Tablet POS App Showcase (Apps di Bar + Web Back Office) --}}
+    <section id="aplikasi" class="py-20 bg-[#121716] text-white border-t border-stone-800" x-data="{ activeTab: 'order' }">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+                <div class="lg:col-span-7">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#D8CBB7]">Ekosistem Terpisah, Kerja Lebih Fokus</p>
+                    <h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-tight">
+                        Apps khusus kasir di meja bar.
+                        <span class="font-serif-editorial italic font-normal text-[#D8CBB7]">Web Back Office</span> khusus owner.
+                    </h2>
+                </div>
+                <div class="lg:col-span-5 text-sm text-stone-400 leading-relaxed">
+                    Barista tidak perlu buka browser yang berat — cukup pakai <strong class="text-white font-semibold">Aplikasi Tablet Kasir</strong> yang responsif dan tersambung printer thermal. Sementara Owner bebas atur resep, HPP, dan pantau profit dari <strong class="text-white font-semibold">Web Back Office</strong>.
+                </div>
+            </div>
+
+            {{-- Interactive Switcher + Mockup Stage --}}
+            <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {{-- Left: 3 Interactive Feature Tabs --}}
+                <div class="lg:col-span-4 space-y-3">
+                    <button type="button" @click="activeTab = 'order'"
+                        class="w-full text-left p-5 rounded-2xl border transition-all cursor-pointer"
+                        :class="activeTab === 'order' ? 'bg-[#1A2421] border-[#D8CBB7]/50' : 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05]'">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px]" :class="activeTab === 'order' ? 'text-[#D8CBB7]' : 'text-stone-500'">01 / APPS KASIR</span>
+                            <span x-show="activeTab === 'order'" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <h3 class="mt-1.5 font-bold text-base text-white">Input Pesanan Secepat Ketukan</h3>
+                        <p class="mt-1 text-xs text-stone-400 leading-relaxed">
+                            Kategori rapi, pilih meja Dine In / Take Away, simpan Open Bill, sampai tukar poin member langsung di tablet.
+                        </p>
+                    </button>
+
+                    <button type="button" @click="activeTab = 'success'"
+                        class="w-full text-left p-5 rounded-2xl border transition-all cursor-pointer"
+                        :class="activeTab === 'success' ? 'bg-[#1A2421] border-[#D8CBB7]/50' : 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05]'">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px]" :class="activeTab === 'success' ? 'text-[#D8CBB7]' : 'text-stone-500'">02 / STRUK &amp; POIN</span>
+                            <span x-show="activeTab === 'success'" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <h3 class="mt-1.5 font-bold text-base text-white">Struk Kasir, Dapur &amp; Poin Otomatis</h3>
+                        <p class="mt-1 text-xs text-stone-400 leading-relaxed">
+                            Begitu QRIS atau tunai lunas, cetak struk kasir &amp; tiket dapur terpisah sekaligus tambah poin loyalti member.
+                        </p>
+                    </button>
+
+                    <button type="button" @click="activeTab = 'history'"
+                        class="w-full text-left p-5 rounded-2xl border transition-all cursor-pointer"
+                        :class="activeTab === 'history' ? 'bg-[#1A2421] border-[#D8CBB7]/50' : 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05]'">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px]" :class="activeTab === 'history' ? 'text-[#D8CBB7]' : 'text-stone-500'">03 / RIWAYAT SHIFT</span>
+                            <span x-show="activeTab === 'history'" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <h3 class="mt-1.5 font-bold text-base text-white">Riwayat Transaksi &amp; Cetak Ulang</h3>
+                        <p class="mt-1 text-xs text-stone-400 leading-relaxed">
+                            Filter transaksi selesai, Open Bill, atau dibatalkan per metode bayar — semua tersinkron real-time ke Web Back Office.
+                        </p>
+                    </button>
+                </div>
+
+                {{-- Right: Real Tablet App Mockup Display --}}
+                <div class="lg:col-span-8">
+                    <div class="relative rounded-2xl bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-4 sm:p-6 border border-white/10">
+                        <img x-show="activeTab === 'order'" x-transition.opacity.duration.200ms
+                             src="{{ asset('images/showcase/pos-order.png') }}"
+                             alt="Tampilan Layar Kasir Tablet Tak Kasirin POS"
+                             class="w-full h-auto rounded-xl shadow-2xl">
+                        <img x-show="activeTab === 'success'" x-cloak x-transition.opacity.duration.200ms
+                             src="{{ asset('images/showcase/pos-success.png') }}"
+                             alt="Tampilan Pembayaran Berhasil & Cetak Struk Dapur"
+                             class="w-full h-auto rounded-xl shadow-2xl">
+                        <img x-show="activeTab === 'history'" x-cloak x-transition.opacity.duration.200ms
+                             src="{{ asset('images/showcase/pos-history.png') }}"
+                             alt="Tampilan Riwayat Transaksi Hari Ini di Tablet Kasir"
+                             class="w-full h-auto rounded-xl shadow-2xl">
                     </div>
                 </div>
             </div>
