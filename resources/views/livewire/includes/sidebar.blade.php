@@ -199,7 +199,7 @@
                 </a>
                 @endif
 
-                @if($tenant)
+                @if(false && $tenant)
                 <a href="{{ route('self-order.menu', ['tenant' => $tenant->slug]) }}" target="_blank"
                     @mouseenter="showTip($el, 'Self-Order Publik')" @mouseleave="hideTip()"
                     class="{{ $linkBase }} {{ $linkIdle }}">

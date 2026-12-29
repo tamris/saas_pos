@@ -295,17 +295,18 @@
                     </div>
                 </div>
 
-                {{-- Bento 3 (Narrow) --}}
+                {{-- Bento 3 (Narrow: Offline-First & Auto-Sync) --}}
                 <div class="md:col-span-5 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
                     <div>
-                        <span class="text-[11px] font-mono text-stone-500">03 / SELF-ORDER QRIS</span>
-                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Pesan dari Meja, Dana Langsung ke Kafe Anda</h3>
+                        <span class="text-[11px] font-mono text-stone-500">03 / OFFLINE-FIRST SYNC</span>
+                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Internet Mati, Kasir Tetap Jalan Normal</h3>
                         <p class="mt-2 text-sm text-stone-600 leading-relaxed">
-                            Pelanggan scan QR di meja dan bayar pakai Midtrans/QRIS milik kafe Anda sendiri (credential terenkripsi per tenant, tanpa potongan perantara).
+                            Wi-Fi kafe putus saat jam ramai? Semua transaksi tetap bisa diproses dan tersimpan aman di penyimpanan lokal tablet. Begitu internet kembali aktif, seluruh data otomatis tersinkronisasi ke Web Back Office.
                         </p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-stone-200/80 text-xs font-mono text-stone-500">
-                        /order/nama-kafe-anda
+                    <div class="mt-6 pt-4 border-t border-stone-200/80 flex items-center justify-between text-xs font-medium text-stone-700">
+                        <span>Simpan Lokal &rarr; Auto-Sync</span>
+                        <span class="text-emerald-700 font-semibold">Zero Data Loss</span>
                     </div>
                 </div>
 
@@ -390,8 +391,8 @@
                                     ["Maksimal {$plan->max_users} akun user / kasir", true],
                                     [$plan->max_products ? "Maksimal {$plan->max_products} menu aktif" : 'Menu aktif unlimited', true],
                                     ['POS Kasir, Shift & Arus Kas', true],
+                                    ['Mode Offline & Auto-Sync Cloud', true],
                                     ['Bahan Baku, Resep & HPP Otomatis', $plan->hasFeature('inventory_hpp')],
-                                    ['Self-Order & QRIS Midtrans', $plan->hasFeature('self_order')],
                                     ['Membership & Poin Loyalti', $plan->hasFeature('loyalty')],
                                     ['Notifikasi Telegram Owner', $plan->hasFeature('telegram')],
                                 ];
@@ -429,7 +430,7 @@
                 <span class="font-serif-editorial italic font-normal text-[#102F15]">hari ini?</span>
             </h2>
             <p class="mt-4 text-sm sm:text-base text-stone-600 max-w-xl mx-auto">
-                Coba langsung semua fitur POS, resep, HPP, dan self-order selama 14 hari gratis.
+                Coba langsung semua fitur Apps Kasir Offline-First, Web Back Office, resep, dan HPP selama 14 hari gratis.
             </p>
             <div class="mt-8 flex justify-center">
                 <a href="{{ route('register') }}"
