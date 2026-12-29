@@ -189,9 +189,9 @@
                             <span class="font-mono text-[11px]" :class="activeTab === 'success' ? 'text-[#D8CBB7]' : 'text-stone-500'">02 / STRUK &amp; POIN</span>
                             <span x-show="activeTab === 'success'" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         </div>
-                        <h3 class="mt-1.5 font-bold text-base text-white">Struk Kasir, Dapur &amp; Poin Otomatis</h3>
+                        <h3 class="mt-1.5 font-bold text-base text-white">Multi-Printer Kasir, Bar &amp; Dapur Otomatis</h3>
                         <p class="mt-1 text-xs text-stone-400 leading-relaxed">
-                            Begitu QRIS atau tunai lunas, cetak struk kasir &amp; tiket dapur terpisah sekaligus tambah poin loyalti member.
+                            Begitu QRIS atau tunai lunas, cetak otomatis ke banyak printer sekaligus — struk pelanggan di kasir, tiket kopi di bar, dan tiket makanan di dapur.
                         </p>
                     </button>
 
@@ -283,15 +283,15 @@
                 {{-- Bento 2 (Narrow Dark Pine) --}}
                 <div class="md:col-span-5 p-7 rounded-2xl bg-[#102F15] text-white flex flex-col justify-between">
                     <div>
-                        <span class="text-[11px] font-mono text-[#D8CBB7]">02 / KONTROL KASIR</span>
-                        <h3 class="mt-2 text-xl font-bold">Shift Kasir &amp; Arus Kas Anti-Selisih</h3>
+                        <span class="text-[11px] font-mono text-[#D8CBB7]">02 / KONTROL KASIR &amp; MULTI-PRINTER</span>
+                        <h3 class="mt-2 text-xl font-bold">Shift Anti-Selisih &amp; Cetak Multi-Printer</h3>
                         <p class="mt-2 text-sm text-stone-300 leading-relaxed">
-                            Catat modal awal, pengeluaran operasional (beli es batu/susu), hingga hitung uang aktual di laci saat tutup shift.
+                            Catat modal awal, arus kas, hingga tutup shift akurat. Sekali bayar, pesanan otomatis tercetak ke beberapa printer terpisah: Kasir, Station Bar, dan Station Dapur.
                         </p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
-                        <span class="text-stone-300">Cetak Struk Thermal &amp; Tiket Bar</span>
-                        <span class="font-semibold text-[#D8CBB7]">58mm / 80mm</span>
+                        <span class="text-stone-300">Bluetooth / LAN / USB Thermal</span>
+                        <span class="font-semibold text-[#D8CBB7]">Multi-Station</span>
                     </div>
                 </div>
 
@@ -392,6 +392,7 @@
                                     [$plan->max_products ? "Maksimal {$plan->max_products} menu aktif" : 'Menu aktif unlimited', true],
                                     ['POS Kasir, Shift & Arus Kas', true],
                                     ['Mode Offline & Auto-Sync Cloud', true],
+                                    ['Cetak Multi-Printer (Kasir, Bar, Dapur)', true],
                                     ['Bahan Baku, Resep & HPP Otomatis', $plan->hasFeature('inventory_hpp')],
                                     ['Membership & Poin Loyalti', $plan->hasFeature('loyalty')],
                                     ['Notifikasi Telegram Owner', $plan->hasFeature('telegram')],
