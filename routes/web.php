@@ -1,17 +1,24 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Livewire\Catalog\CatalogManager;
+use App\Livewire\Addons\AddonIndex;
+use App\Livewire\Analytics\AnalyticsIndex;
+use App\Livewire\CashFlow\CashFlowIndex;
+use App\Livewire\Categories\CategoryIndex;
 use App\Livewire\Customers\CustomerManager;
-use App\Livewire\Dashboard\TenantDashboard;
-use App\Livewire\Inventory\InventoryManager;
-use App\Livewire\Pos\PosTerminal;
-use App\Livewire\Pos\ShiftManager;
+use App\Livewire\Dashboard;
+use App\Livewire\Hpp\HppIndex;
+use App\Livewire\Ingredients\IngredientIndex;
+use App\Livewire\Pos\PosIndex;
+use App\Livewire\Products\ProductIndex;
+use App\Livewire\Reports\ReportIndex;
+use App\Livewire\Reports\ShiftIndex;
 use App\Livewire\SelfOrder\MenuPage;
-use App\Livewire\Settings\ShopSettings;
+use App\Livewire\Settings\SettingIndex;
+use App\Livewire\StockManagement\StockIndex;
 use App\Livewire\SuperAdmin\TenantManager;
 use App\Livewire\Transactions\TransactionIndex;
-use App\Livewire\Users\StaffManager;
+use App\Livewire\Users\UserIndex;
 use App\Models\Plan;
 use Illuminate\Support\Facades\Route;
 
@@ -42,20 +49,37 @@ Route::prefix('admin')
         Route::get('/', TenantManager::class)->name('dashboard');
     });
 
-// 4. Tenant App Back Office (SaaS Multi-Tenant Logic + noli_coffee UI/UX)
+// 4. Tenant App Back Office (100% noli_coffee UI, Multi-Tenant Scoped)
 Route::prefix('app')
-    ->name('app.')
     ->middleware(['auth', 'tenant.auth', 'tenant.active'])
     ->group(function () {
-        Route::get('/', TenantDashboard::class)->name('dashboard');
-        Route::get('/pos', PosTerminal::class)->name('pos');
-        Route::get('/transactions', TransactionIndex::class)->name('transactions');
-        Route::get('/shifts', ShiftManager::class)->name('shifts');
-        Route::get('/catalog', CatalogManager::class)->name('catalog');
-        Route::get('/inventory', InventoryManager::class)->name('inventory');
-        Route::get('/customers', CustomerManager::class)->name('customers');
-        Route::get('/users', StaffManager::class)->name('users');
-        Route::get('/settings', ShopSettings::class)->name('settings');
+        Route::get('/', Dashboard::class)->name('app.dashboard');
+        Route::get('/dashboard', Dashboard::class)->name('dashboard');
+        Route::get('/pos', PosIndex::class)->name('pos.index');
+        Route::get('/transactions', TransactionIndex::class)->name('transactions.index');
+        Route::get('/shifts', ShiftIndex::class)->name('shifts.index');
+        Route::get('/products', ProductIndex::class)->name('products.index');
+        Route::get('/categories', CategoryIndex::class)->name('categories.index');
+        Route::get('/addons', AddonIndex::class)->name('addons.index');
+        Route::get('/ingredients', IngredientIndex::class)->name('ingredients.index');
+        Route::get('/hpp', HppIndex::class)->name('hpp.index');
+        Route::get('/analytics', AnalyticsIndex::class)->name('analytics.index');
+        Route::get('/reports', ReportIndex::class)->name('reports.index');
+        Route::get('/stock-management', StockIndex::class)->name('stock-management.index');
+        Route::get('/cash-flow', CashFlowIndex::class)->name('cash-flow.index');
+        Route::get('/customers', CustomerManager::class)->name('customers.index');
+        Route::get('/users', UserIndex::class)->name('users.index');
+        Route::get('/settings', SettingIndex::class)->name('settings.index');
+
+        // Alias routes for backward compatibility
+        Route::get('/pos-alias', fn () => redirect()->route('pos.index'))->name('app.pos');
+        Route::get('/catalog', fn () => redirect()->route('products.index'))->name('app.catalog');
+        Route::get('/inventory', fn () => redirect()->route('hpp.index'))->name('app.inventory');
+        Route::get('/shifts-alias', fn () => redirect()->route('shifts.index'))->name('app.shifts');
+        Route::get('/transactions-alias', fn () => redirect()->route('transactions.index'))->name('app.transactions');
+        Route::get('/customers-alias', fn () => redirect()->route('customers.index'))->name('app.customers');
+        Route::get('/users-alias', fn () => redirect()->route('users.index'))->name('app.users');
+        Route::get('/settings-alias', fn () => redirect()->route('settings.index'))->name('app.settings');
     });
 
 // 5. Public Self-Order Menu per Tenant
