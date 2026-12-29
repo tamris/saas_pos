@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Actions\ProvisionNewTenantAction;
 use App\Models\Plan;
+use App\Models\Subscription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -64,15 +66,46 @@ class AuthController extends Controller
             'owner_phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'plan_id' => ['nullable', 'exists:plans,id'],
+            'billing_cycle' => ['nullable', 'in:monthly,yearly'],
         ]);
 
-        $result = $provisionAction->execute($validated);
+        $selectedPlan = ! empty($validated['plan_id'])
+            ? Plan::query()->find($validated['plan_id'])
+            : Plan::query()->where('slug', 'starter')->first();
+
+        $isStarter = $selectedPlan?->slug === 'starter';
+        $cycle = $validated['billing_cycle'] ?? 'monthly';
+
+        $result = $provisionAction->execute([
+            ...$validated,
+            'plan_id' => $selectedPlan?->id,
+            'status' => $isStarter ? 'trial' : 'expired',
+        ]);
 
         Auth::login($result['owner']);
         $request->session()->regenerate();
 
+        if (! $isStarter && $selectedPlan) {
+            $amount = $cycle === 'yearly' && $selectedPlan->price_yearly
+                ? (float) $selectedPlan->price_yearly
+                : (float) $selectedPlan->price_monthly;
+
+            Subscription::query()->create([
+                'tenant_id' => $result['tenant']->id,
+                'plan_id' => $selectedPlan->id,
+                'invoice_number' => 'SUB-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
+                'amount' => $amount,
+                'billing_cycle' => $cycle,
+                'status' => 'pending',
+                'payment_method' => 'bank_transfer',
+            ]);
+
+            return redirect()->route('app.billing')
+                ->with('status', "Akun {$result['tenant']->name} berhasil dibuat! Silakan selesaikan transfer untuk mengaktifkan paket {$selectedPlan->name}.");
+        }
+
         return redirect()->route('app.dashboard')
-            ->with('status', 'Selamat datang! Masa trial 14 hari kafe Anda sudah aktif.');
+            ->with('status', 'Selamat datang! Masa trial gratis 14 hari paket Starter Anda sudah aktif.');
     }
 
     public function logout(Request $request): RedirectResponse

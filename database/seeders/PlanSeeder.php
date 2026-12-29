@@ -13,10 +13,10 @@ class PlanSeeder extends Seeder
             [
                 'name' => 'Starter',
                 'slug' => 'starter',
-                'price_monthly' => 99000,
-                'price_yearly' => 990000,
-                'max_users' => 3,
-                'max_products' => 100,
+                'price_monthly' => 49000,
+                'price_yearly' => 490000,
+                'max_users' => 2,
+                'max_products' => 35,
                 'features' => [
                     'pos' => true,
                     'inventory_hpp' => false,
@@ -30,10 +30,10 @@ class PlanSeeder extends Seeder
             [
                 'name' => 'Pro',
                 'slug' => 'pro',
-                'price_monthly' => 199000,
-                'price_yearly' => 1990000,
-                'max_users' => 15,
-                'max_products' => null,
+                'price_monthly' => 149000,
+                'price_yearly' => 1490000,
+                'max_users' => 10,
+                'max_products' => 150,
                 'features' => [
                     'pos' => true,
                     'inventory_hpp' => true,
@@ -47,8 +47,8 @@ class PlanSeeder extends Seeder
             [
                 'name' => 'Enterprise',
                 'slug' => 'enterprise',
-                'price_monthly' => 399000,
-                'price_yearly' => 3990000,
+                'price_monthly' => 299000,
+                'price_yearly' => 2990000,
                 'max_users' => 100,
                 'max_products' => null,
                 'features' => [

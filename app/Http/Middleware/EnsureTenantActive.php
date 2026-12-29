@@ -18,6 +18,10 @@ class EnsureTenantActive
         $tenant = $this->tenantContext->get();
 
         if (! $tenant || ! $tenant->isActive()) {
+            if ($request->user() && ! $request->expectsJson() && ! $request->routeIs('app.billing')) {
+                return redirect()->route('app.billing');
+            }
+
             abort(403, 'Langganan kafe tidak aktif atau telah berakhir.');
         }
 

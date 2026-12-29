@@ -186,7 +186,7 @@
                                         <span class="font-mono font-semibold text-xs sm:text-[13px] text-stone-900 dark:text-stone-100 truncate">
                                             {{ $transaction->invoice_number }}
                                         </span>
-                                        <span class="text-[11px] text-stone-400 shrink-0">{{ $transaction->created_at->diffForHumans() }}</span>
+                                        <span class="text-[11px] text-stone-400 shrink-0">{{ $transaction->created_at->locale('id')->diffForHumans() }}</span>
                                     </div>
                                     <p class="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
                                         {{ $transaction->user?->name ?? ($transaction->order_source === 'self_order' ? 'Self-Order' : 'Kasir') }}

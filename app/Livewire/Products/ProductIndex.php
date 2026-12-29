@@ -197,6 +197,17 @@ class ProductIndex extends Component
             return;
         }
 
+        if (! $this->isEdit) {
+            $tenant = current_tenant();
+            $maxProducts = $tenant?->plan?->max_products;
+
+            if ($maxProducts !== null && Product::query()->count() >= $maxProducts) {
+                $planName = $tenant?->plan?->name ?? 'Anda';
+                session()->flash('error', "Kuota maksimal {$maxProducts} menu untuk paket {$planName} sudah tercapai. Silakan upgrade paket di menu Langganan & Tagihan.");
+                return;
+            }
+        }
+
         if (empty(trim($this->sku))) {
             $this->sku = $this->generateSku($this->category_id);
         }
@@ -209,8 +220,9 @@ class ProductIndex extends Component
             $this->harga_beli = (float) preg_replace('/[^\d.]/', '', (string)$this->harga_beli);
         }
 
-        $skuRule = Rule::unique('products', 'sku')->whereNull('deleted_at');
-        $barcodeRule = Rule::unique('products', 'barcode')->whereNull('deleted_at');
+        $tenantId = current_tenant_id();
+        $skuRule = Rule::unique('products', 'sku')->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        $barcodeRule = Rule::unique('products', 'barcode')->where('tenant_id', $tenantId)->whereNull('deleted_at');
 
         if ($this->isEdit && $this->productId) {
             $skuRule = $skuRule->ignore($this->productId);

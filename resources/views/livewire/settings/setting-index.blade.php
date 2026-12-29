@@ -37,18 +37,24 @@
                                 </button>
                                 <button type="button" @click="activeTab = 'tax_loyalty'"
                                     :class="activeTab === 'tax_loyalty' ? 'border-[#102F15] dark:border-[#D8CBB7] text-stone-900 dark:text-white font-semibold' : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'"
-                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer">
-                                    Pajak &amp; Loyalty
+                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+                                    <span>Pajak &amp; Loyalty</span>
+                                    @if(! (current_tenant()?->hasFeature('loyalty') ?? false))
+                                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                                    @endif
                                 </button>
-                                <button type="button" @click="activeTab = 'landing'"
-                                    :class="activeTab === 'landing' ? 'border-[#102F15] dark:border-[#D8CBB7] text-stone-900 dark:text-white font-semibold' : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'"
-                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer">
-                                    Landing Page
+                                <button type="button" @click="activeTab = 'telegram'"
+                                    :class="activeTab === 'telegram' ? 'border-[#102F15] dark:border-[#D8CBB7] text-stone-900 dark:text-white font-semibold' : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'"
+                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+                                    <span>Telegram Owner</span>
+                                    @if(! (current_tenant()?->hasFeature('telegram') ?? false))
+                                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                                    @endif
                                 </button>
                             </div>
                         </div>
 
-                        <form wire:submit.prevent="update" class="p-5 sm:p-6 space-y-6">
+                        <form wire:submit.prevent="update" class="p-5 sm:p-6">
 
                             {{-- TAB 1: TOKO & STRUK --}}
                             <div x-show="activeTab === 'store'" class="space-y-7">
@@ -87,12 +93,12 @@
                                                 </div>
                                             @endif
 
-                                            <div wire:loading wire:target="new_logo" class="absolute inset-0 bg-stone-950/70 flex flex-col items-center justify-center text-white text-[11px] font-medium">
-                                                <svg class="animate-spin w-5 h-5 text-white mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <div wire:loading.flex wire:target="new_logo" class="absolute inset-0 bg-stone-950/75 backdrop-blur-xs flex-col items-center justify-center gap-1.5 text-white text-[10px] font-medium">
+                                                <svg class="animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                                 </svg>
-                                                <span>Mengunggah</span>
+                                                <span>Mengunggah...</span>
                                             </div>
                                         </div>
 
@@ -298,19 +304,34 @@
                             <div x-show="activeTab === 'tax_loyalty'" x-cloak style="display: none;" class="space-y-7">
 
                             {{-- SECTION: PAJAK (TAX) --}}
+                            @php $canUseTaxLoyalty = current_tenant()?->hasFeature('loyalty') ?? false; @endphp
                             <section class="space-y-4">
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
-                                        <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Pajak (Tax)</h3>
-                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Otomatis diterapkan di Kasir POS sesuai tarif dan mode yang dipilih</p>
+                                        <div class="flex items-center gap-2">
+                                            <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Pajak (Tax)</h3>
+                                            @if(! $canUseTaxLoyalty)
+                                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                                            @endif
+                                        </div>
+                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                                            {{ $canUseTaxLoyalty ? 'Otomatis diterapkan di Kasir POS sesuai tarif dan mode yang dipilih' : 'Upgrade ke paket Pro untuk mengaktifkan Pajak PB1/PPN & Biaya Take Away.' }}
+                                        </p>
                                     </div>
-                                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                        <input type="checkbox" wire:model.live="tax_enabled" class="sr-only peer">
-                                        <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer dark:bg-white/20 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:peer-checked:after:bg-[#0D1A0F] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#102F15] dark:peer-checked:bg-[#D8CBB7]"></div>
-                                    </label>
+                                    @if($canUseTaxLoyalty)
+                                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                            <input type="checkbox" wire:model.live="tax_enabled" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer dark:bg-white/20 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:peer-checked:after:bg-[#0D1A0F] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#102F15] dark:peer-checked:bg-[#D8CBB7]"></div>
+                                        </label>
+                                    @else
+                                        <a href="{{ route('app.billing') }}"
+                                           class="px-3 py-1.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:text-[#0D1A0F] text-white text-xs font-semibold transition shrink-0">
+                                            Upgrade Pro
+                                        </a>
+                                    @endif
                                 </div>
 
-                                <div class="space-y-4 p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] transition-opacity {{ $tax_enabled ? '' : 'opacity-60' }}">
+                                <div class="space-y-4 p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] transition-opacity {{ ($canUseTaxLoyalty && $tax_enabled) ? '' : 'opacity-50 pointer-events-none select-none' }}">
                                     {{-- Nama Pajak & Tarif % --}}
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                         <div>
@@ -419,19 +440,34 @@
                                 </div>
                             </section>
 
+                            @php $canUseLoyalty = current_tenant()?->hasFeature('loyalty') ?? false; @endphp
                             <section class="space-y-4 pt-6 border-t border-stone-100 dark:border-white/[0.06]">
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
-                                        <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Loyalty &amp; Poin Member</h3>
-                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Atur perolehan dan nilai tukar poin belanja pelanggan</p>
+                                        <div class="flex items-center gap-2">
+                                            <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Loyalty &amp; Poin Member</h3>
+                                            @if(! $canUseLoyalty)
+                                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                                            @endif
+                                        </div>
+                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                                            {{ $canUseLoyalty ? 'Atur perolehan dan nilai tukar poin belanja pelanggan' : 'Upgrade ke paket Pro untuk mengaktifkan Member Card & Poin Loyalti.' }}
+                                        </p>
                                     </div>
-                                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                        <input type="checkbox" wire:model.live="point_enabled" class="sr-only peer">
-                                        <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer dark:bg-white/20 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:peer-checked:after:bg-[#0D1A0F] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#102F15] dark:peer-checked:bg-[#D8CBB7]"></div>
-                                    </label>
+                                    @if($canUseLoyalty)
+                                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                            <input type="checkbox" wire:model.live="point_enabled" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer dark:bg-white/20 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:peer-checked:after:bg-[#0D1A0F] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#102F15] dark:peer-checked:bg-[#D8CBB7]"></div>
+                                        </label>
+                                    @else
+                                        <a href="{{ route('app.billing') }}"
+                                           class="px-3 py-1.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:text-[#0D1A0F] text-white text-xs font-semibold transition shrink-0">
+                                            Upgrade Pro
+                                        </a>
+                                    @endif
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] transition-opacity {{ $point_enabled ? '' : 'opacity-60' }}">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] transition-opacity {{ ($canUseLoyalty && $point_enabled) ? '' : 'opacity-50 pointer-events-none select-none' }}">
                                     <div x-data="{
                                         raw: @entangle('point_spend_per_point').live,
                                         display: '',
@@ -500,106 +536,69 @@
                             </section>
 
                             </div>{{-- END TAB 2 --}}
-
-                            {{-- TAB 3: LANDING PAGE --}}
-                            <div x-show="activeTab === 'landing'" x-cloak style="display: none;" class="space-y-7">
-
-                            {{-- SECTION: GALERI SUASANA KEDAI (LANDING PAGE) --}}
-                            <section class="space-y-4">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div>
-                                        <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Galeri Suasana Kedai</h3>
-                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Unggah hingga 6 foto suasana indoor/outdoor/bar untuk tampil di Landing Page</p>
-                                    </div>
-                                    @if(count($space_photos) < 6)
-                                        <label class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-[#D8CBB7] dark:hover:bg-white text-white dark:text-[#0D1A0F] text-xs font-semibold transition-colors cursor-pointer shrink-0">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                            </svg>
-                                            <span>Upload Foto ({{ count($space_photos) }}/6)</span>
-                                            <input type="file" wire:model="new_space_photos" multiple accept="image/*" class="sr-only">
-                                        </label>
-                                    @endif
-                                </div>
-
-                                <div wire:loading wire:target="new_space_photos" class="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                                    Mengunggah foto suasana kedai...
-                                </div>
-
-                                @error('new_space_photos.*')
-                                    <span class="text-rose-600 dark:text-rose-400 text-xs block">{{ $message }}</span>
-                                @enderror
-
-                                @if(count($space_photos) > 0)
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                                        @foreach($space_photos as $spIdx => $sp)
-                                            <div wire:key="space-photo-{{ $spIdx }}" class="rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] overflow-hidden flex flex-col">
-                                                <div class="relative aspect-[4/3] bg-stone-100 dark:bg-white/5 overflow-hidden">
-                                                    <img src="{{ asset('storage/' . ($sp['path'] ?? '')) }}" alt="Suasana {{ $spIdx + 1 }}" class="w-full h-full object-cover">
-                                                    <button type="button" wire:click="removeSpacePhoto({{ $spIdx }})"
-                                                            title="Hapus foto ini"
-                                                            class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                                <div class="p-2.5">
-                                                    <input type="text" wire:model.defer="space_photos.{{ $spIdx }}.caption" maxlength="60"
-                                                           placeholder="Label singkat (mis. Area Indoor AC)"
-                                                           class="w-full px-2.5 py-1.5 text-xs border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7]">
-                                                </div>
+                            {{-- TAB 3: TELEGRAM OWNER (PER-TENANT ENCRYPTED) --}}
+                            @php $canUseTelegram = current_tenant()?->hasFeature('telegram') ?? false; @endphp
+                            <div x-show="activeTab === 'telegram'" x-cloak style="display: none;" class="space-y-6">
+                                <section class="space-y-4">
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Notifikasi Telegram Owner</h3>
+                                                @if(! $canUseTelegram)
+                                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                                                @endif
                                             </div>
-                                        @endforeach
-                                    </div>
-                                @else
-                                    <div class="p-5 rounded-xl border border-dashed border-stone-300 dark:border-white/15 bg-stone-50/40 dark:bg-white/[0.01] text-center">
-                                        <p class="text-xs text-stone-500 dark:text-stone-400">Belum ada foto suasana kedai yang diunggah. Klik <strong>Upload Foto</strong> di atas untuk menambahkan galeri ke Landing Page.</p>
-                                    </div>
-                                @endif
-                            </section>
-
-                            {{-- SECTION: ULASAN PILIHAN (LANDING PAGE) --}}
-                            <section class="space-y-4 pt-6 border-t border-stone-100 dark:border-white/[0.06]">
-                                <div>
-                                    <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Ulasan Pilihan (Landing Page)</h3>
-                                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Copy-paste 3 ulasan terbaik dari Google Maps untuk ditampilkan di halaman utama</p>
-                                </div>
-
-                                <div class="space-y-3">
-                                    @foreach($featured_reviews as $rIdx => $rev)
-                                        <div wire:key="featured-review-{{ $rIdx }}" class="p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] space-y-3">
-                                            <div class="flex items-center justify-between">
-                                                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Ulasan #{{ $rIdx + 1 }}</span>
-                                                <div class="flex items-center gap-1.5">
-                                                    <label class="text-[11px] text-stone-500 dark:text-stone-400">Rating:</label>
-                                                    <select wire:model.defer="featured_reviews.{{ $rIdx }}.rating"
-                                                            class="px-2 py-1 text-xs font-semibold border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white">
-                                                        <option value="5">5.0 ★</option>
-                                                        <option value="4">4.0 ★</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                <input type="text" wire:model.defer="featured_reviews.{{ $rIdx }}.author_name" maxlength="60"
-                                                       placeholder="Nama Pengunjung (mis. Meisya Ayu)"
-                                                       class="w-full px-3 py-2 text-xs font-medium border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7]">
-                                                <input type="text" wire:model.defer="featured_reviews.{{ $rIdx }}.relative_time" maxlength="50"
-                                                       placeholder="Label (mis. Ulasan Google Maps)"
-                                                       class="w-full px-3 py-2 text-xs font-medium border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7]">
-                                            </div>
-                                            <textarea wire:model.defer="featured_reviews.{{ $rIdx }}.text" rows="2" maxlength="320"
-                                                      placeholder="Paste isi ulasan pengunjung di sini..."
-                                                      class="w-full px-3 py-2 text-xs border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7] resize-none"></textarea>
+                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                                                {{ $canUseTelegram ? 'Terima laporan omzet harian dan ringkasan tutup shift langsung di Telegram pribadi Anda.' : 'Upgrade ke paket Pro untuk menghubungkan Bot Telegram pribadi kafe Anda.' }}
+                                            </p>
                                         </div>
-                                    @endforeach
-                                </div>
-                            </section>
+                                        @if(! $canUseTelegram)
+                                            <a href="{{ route('app.billing') }}"
+                                               class="px-3 py-1.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:text-[#0D1A0F] text-white text-xs font-semibold transition shrink-0">
+                                                Upgrade Pro
+                                            </a>
+                                        @endif
+                                    </div>
 
+                                    <div class="space-y-4 p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] {{ $canUseTelegram ? '' : 'opacity-50 pointer-events-none select-none' }}">
+                                        <div>
+                                            <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">Telegram Bot Token (Terenkripsi)</label>
+                                            <input type="password" wire:model.defer="telegram_bot_token"
+                                                   placeholder="Contoh: 1234567890:AAH..."
+                                                   class="w-full px-3.5 py-2 text-sm border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7]">
+                                            <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Buat bot baru lewat <strong>@BotFather</strong> di Telegram lalu tempel token-nya di sini.</p>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">Owner Chat ID</label>
+                                                <input type="text" wire:model.defer="telegram_owner_chat_id"
+                                                       placeholder="Contoh: 512345678"
+                                                       class="w-full px-3.5 py-2 text-sm border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7]">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">Group / Outlet Chat ID (Opsional)</label>
+                                                <input type="text" wire:model.defer="telegram_chat_id"
+                                                       placeholder="Contoh: -1001234567890"
+                                                       class="w-full px-3.5 py-2 text-sm border border-stone-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#102F15] dark:focus:border-[#D8CBB7]">
+                                            </div>
+                                        </div>
+
+                                        @if($canUseTelegram)
+                                            <div class="pt-2 flex items-center justify-between gap-3 border-t border-stone-200/70 dark:border-white/10">
+                                                <span class="text-[11px] text-stone-500 dark:text-stone-400">Simpan pengaturan dulu sebelum klik Tes Kirim.</span>
+                                                <button type="button" wire:click="testTelegram"
+                                                        class="px-3.5 py-1.5 rounded-lg border border-stone-300 dark:border-white/15 bg-white dark:bg-[#1B2220] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-800 dark:text-stone-200 text-xs font-semibold transition cursor-pointer">
+                                                    Kirim Tes Pesan
+                                                </button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </section>
                             </div>{{-- END TAB 3 --}}
 
                             {{-- Submit CTA --}}
-                            <div class="pt-5 border-t border-stone-100 dark:border-white/[0.06] flex justify-end">
+                            <div class="mt-6 pt-5 border-t border-stone-100 dark:border-white/[0.06] flex justify-end">
                                 <button type="submit"
                                     class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white text-white dark:text-[#0D1A0F] font-semibold text-xs sm:text-sm transition-colors cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

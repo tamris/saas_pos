@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTenantActive;
+use App\Http\Middleware\EnsureTenantFeature;
 use App\Http\Middleware\IdentifyTenantFromAuth;
 use App\Http\Middleware\IdentifyTenantFromSlug;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.auth' => IdentifyTenantFromAuth::class,
             'tenant.slug' => IdentifyTenantFromSlug::class,
             'tenant.active' => EnsureTenantActive::class,
+            'tenant.feature' => EnsureTenantFeature::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

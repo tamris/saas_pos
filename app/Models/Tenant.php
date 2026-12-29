@@ -73,4 +73,25 @@ class Tenant extends Model
     {
         return $this->plan?->hasFeature($feature) ?? false;
     }
+
+    public function invoicePrefix(): string
+    {
+        $clean = preg_replace('/[^A-Za-z0-9\s]/', ' ', $this->name) ?? '';
+        $words = array_values(array_filter(preg_split('/\s+/', trim($clean)) ?: []));
+
+        if (count($words) >= 2) {
+            return strtoupper(substr($words[0], 0, 1).substr($words[1], 0, 1));
+        }
+
+        if (count($words) === 1) {
+            $word = $words[0];
+            if (preg_match_all('/[A-Z]/', $word, $matches) && count($matches[0]) >= 2) {
+                return strtoupper($matches[0][0].$matches[0][1]);
+            }
+
+            return strtoupper(substr($word, 0, 2));
+        }
+
+        return 'TK';
+    }
 }

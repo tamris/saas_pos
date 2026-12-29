@@ -5,6 +5,7 @@ namespace App\Livewire\Settings;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Setting;
+use App\Services\TelegramTenantService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -29,6 +30,11 @@ class SettingIndex extends Component
     public $new_logo;
     public $show_logo_receipt = true;
     public string $receipt_qr_mode = Setting::QR_MODE_FEEDBACK;
+
+    // Pengaturan Telegram Owner (Per-Tenant Terenkripsi)
+    public $telegram_bot_token = '';
+    public $telegram_owner_chat_id = '';
+    public $telegram_chat_id = '';
 
     // Pengaturan Loyalty & Poin
     public $point_enabled = true;
@@ -68,6 +74,9 @@ class SettingIndex extends Component
             $this->shop_logo = $setting->shop_logo;
             $this->show_logo_receipt = (bool) ($setting->show_logo_receipt ?? true);
             $this->receipt_qr_mode = $setting->getReceiptQrMode();
+            $this->telegram_bot_token = $setting->telegram_bot_token ?? '';
+            $this->telegram_owner_chat_id = $setting->telegram_owner_chat_id ?? '';
+            $this->telegram_chat_id = $setting->telegram_chat_id ?? '';
             $this->point_enabled = (bool) ($setting->point_enabled ?? true);
             $this->point_spend_per_point = (int) ($setting->point_spend_per_point ?? 10000);
             $this->point_exchange_rate = (int) ($setting->point_exchange_rate ?? 1000);
@@ -224,6 +233,17 @@ class SettingIndex extends Component
         // Update data pertama, atau create kalau belum ada
         $setting = Setting::first();
         
+        $canUseLoyalty = current_tenant()?->hasFeature('loyalty') ?? false;
+        $canUseTelegram = current_tenant()?->hasFeature('telegram') ?? false;
+
+        $resolvedQrMode = in_array($this->receipt_qr_mode, [Setting::QR_MODE_LOYALTY, Setting::QR_MODE_FEEDBACK, Setting::QR_MODE_NONE], true)
+            ? $this->receipt_qr_mode
+            : Setting::QR_MODE_NONE;
+
+        if (! $canUseLoyalty && $resolvedQrMode === Setting::QR_MODE_LOYALTY) {
+            $resolvedQrMode = Setting::QR_MODE_NONE;
+        }
+
         $data = [
             'shop_name' => $this->shop_name,
             'address' => $this->address,
@@ -234,17 +254,18 @@ class SettingIndex extends Component
             'auto_print_receipt' => $this->auto_print_receipt,
             'auto_print_kitchen' => $this->auto_print_kitchen,
             'show_logo_receipt' => (bool) $this->show_logo_receipt,
-            'receipt_qr_mode' => in_array($this->receipt_qr_mode, [Setting::QR_MODE_LOYALTY, Setting::QR_MODE_FEEDBACK, Setting::QR_MODE_NONE], true)
-                ? $this->receipt_qr_mode
-                : Setting::QR_MODE_LOYALTY,
-            'point_enabled' => (bool) $this->point_enabled,
+            'receipt_qr_mode' => $resolvedQrMode,
+            'point_enabled' => $canUseLoyalty ? (bool) $this->point_enabled : false,
+            'telegram_bot_token' => $canUseTelegram ? (trim((string) $this->telegram_bot_token) ?: null) : ($setting?->telegram_bot_token),
+            'telegram_owner_chat_id' => $canUseTelegram ? (trim((string) $this->telegram_owner_chat_id) ?: null) : ($setting?->telegram_owner_chat_id),
+            'telegram_chat_id' => $canUseTelegram ? (trim((string) $this->telegram_chat_id) ?: null) : ($setting?->telegram_chat_id),
             'point_spend_per_point' => max(1, (int) $this->point_spend_per_point),
             'point_exchange_rate' => max(1, (int) $this->point_exchange_rate),
             'point_min_redeem' => max(1, (int) $this->point_min_redeem),
-            'tax_enabled' => (bool) $this->tax_enabled,
+            'tax_enabled' => $canUseLoyalty ? (bool) $this->tax_enabled : false,
             'tax_name' => trim((string) $this->tax_name) ?: 'PB1',
-            'tax_rate' => max(0, min(100, (float) $this->tax_rate)),
-            'takeaway_fee' => max(0, round((float) ($this->takeaway_fee ?: 0))),
+            'tax_rate' => $canUseLoyalty ? max(0, min(100, (float) $this->tax_rate)) : 0,
+            'takeaway_fee' => $canUseLoyalty ? max(0, round((float) ($this->takeaway_fee ?: 0))) : 0,
             'tax_mode' => $this->tax_mode === 'include' ? 'include' : 'exclude',
             'show_tax_receipt' => (bool) $this->show_tax_receipt,
             'space_photos' => array_values(array_map(fn ($item) => [
@@ -360,6 +381,24 @@ class SettingIndex extends Component
             imagedestroy($cropped);
         } catch (\Throwable $e) {
             // Ignore error gracefully
+        }
+    }
+
+    public function testTelegram(TelegramTenantService $telegramService): void
+    {
+        if (! (current_tenant()?->hasFeature('telegram') ?? false)) {
+            session()->flash('error', 'Fitur Notifikasi Telegram Owner hanya tersedia di paket Pro ke atas.');
+            return;
+        }
+
+        $sent = $telegramService->sendOwnerMessage(
+            "<b>Tes Koneksi Berhasil!</b>\nKafe: <b>" . e(current_tenant()?->name ?? 'Tak Kasirin') . "</b>\nNotifikasi laporan shift & omzet siap dikirim ke Telegram Anda."
+        );
+
+        if ($sent) {
+            session()->flash('success', 'Pesan tes berhasil dikirim ke Telegram Owner!');
+        } else {
+            session()->flash('error', 'Gagal mengirim pesan. Pastikan Bot Token dan Owner Chat ID sudah disimpan dengan benar.');
         }
     }
 

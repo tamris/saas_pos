@@ -152,6 +152,15 @@ class UserIndex extends Component
 
     public function store()
     {
+        $tenant = current_tenant();
+        $maxUsers = $tenant?->plan?->max_users;
+
+        if ($maxUsers !== null && $this->tenantUsers()->count() >= $maxUsers) {
+            $planName = $tenant?->plan?->name ?? 'Anda';
+            session()->flash('error', "Kuota maksimal {$maxUsers} pengguna untuk paket {$planName} sudah tercapai. Silakan upgrade paket di menu Langganan & Tagihan.");
+            return;
+        }
+
         $tenantId = current_tenant_id();
 
         $this->validate([
@@ -159,7 +168,6 @@ class UserIndex extends Component
             'email' => ['required', 'email', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'password' => 'required|min:6',
             'pin' => ['required', 'digits:6', Rule::unique('users', 'pin')->where('tenant_id', $tenantId)->whereNull('deleted_at')],
-            'role' => 'required|in:owner,manager,cashier,kitchen,admin,kasir,editor',
             'is_active' => 'boolean',
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
@@ -181,7 +189,7 @@ class UserIndex extends Component
             'email' => $this->email,
             'password' => Hash::make($this->password),
             'pin' => $this->pin,
-            'role' => $this->role,
+            'role' => 'cashier',
             'is_active' => (bool) $this->is_active,
         ]);
 
@@ -211,7 +219,6 @@ class UserIndex extends Component
             'name' => 'required|min:2',
             'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($this->userId)->whereNull('deleted_at')],
             'pin' => ['required', 'digits:6', Rule::unique('users', 'pin')->where('tenant_id', $tenantId)->ignore($this->userId)->whereNull('deleted_at')],
-            'role' => 'required|in:owner,manager,cashier,kitchen,admin,kasir,editor',
             'is_active' => 'boolean',
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
@@ -227,22 +234,15 @@ class UserIndex extends Component
         $user = $this->tenantUsers()->withTrashed()->findOrFail($this->userId);
 
         // Jika mengubah akun diri sendiri
-        if ($user->id == auth()->id()) {
-            if (!in_array($this->role, ['owner', 'admin'], true)) {
-                session()->flash('error', 'Anda tidak dapat mengubah role akun Anda sendiri menjadi non-owner!');
-                return;
-            }
-            if (!$this->is_active) {
-                session()->flash('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri!');
-                return;
-            }
+        if ($user->id == auth()->id() && ! $this->is_active) {
+            session()->flash('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri!');
+            return;
         }
         
         $data = [
             'name' => $this->name,
             'email' => $this->email,
             'pin' => $this->pin,
-            'role' => $this->role,
             'is_active' => (bool) $this->is_active,
         ];
 
@@ -348,7 +348,7 @@ class UserIndex extends Component
             $query->where('role', $this->roleFilter);
         }
 
-        $users = $query->orderByRaw("CASE WHEN role = 'admin' THEN 1 ELSE 2 END")
+        $users = $query->orderByRaw("CASE WHEN role IN ('owner', 'admin') THEN 1 ELSE 2 END")
             ->latest()
             ->paginate(10);
 

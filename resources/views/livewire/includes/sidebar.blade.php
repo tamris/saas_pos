@@ -116,25 +116,36 @@
                     <span class="sidebar-label truncate">Kategori</span>
                 </a>
 
+                @php $hasHppFeature = $tenant?->hasFeature('inventory_hpp') ?? false; @endphp
+
                 <a href="{{ route('addons.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Add-ons & Topping')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('addons.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ request()->routeIs('addons.index') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                    <span class="sidebar-label truncate">Add-ons &amp; Topping</span>
+                    <span class="sidebar-label truncate flex-1">Add-ons &amp; Topping</span>
+                    @if(! $hasHppFeature)
+                        <span class="sidebar-label text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                    @endif
                 </a>
 
                 <a href="{{ route('ingredients.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Bahan Baku')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('ingredients.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ request()->routeIs('ingredients.index') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"></path></svg>
-                    <span class="sidebar-label truncate">Bahan Baku</span>
+                    <span class="sidebar-label truncate flex-1">Bahan Baku</span>
+                    @if(! $hasHppFeature)
+                        <span class="sidebar-label text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                    @endif
                 </a>
 
                 <a href="{{ route('hpp.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'HPP & Margin')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('hpp.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ request()->routeIs('hpp.index') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                    <span class="sidebar-label truncate">HPP &amp; Margin</span>
+                    <span class="sidebar-label truncate flex-1">HPP &amp; Margin</span>
+                    @if(! $hasHppFeature)
+                        <span class="sidebar-label text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
+                    @endif
                 </a>
             </div>
 
@@ -196,6 +207,13 @@
                     class="{{ $linkBase }} {{ request()->routeIs('settings.index') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     <span class="sidebar-label truncate">Pengaturan Toko</span>
+                </a>
+
+                <a href="{{ route('app.billing') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
+                    @mouseenter="showTip($el, 'Langganan & Tagihan')" @mouseleave="hideTip()"
+                    class="{{ $linkBase }} {{ request()->routeIs('app.billing') ? $linkActive : $linkIdle }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                    <span class="sidebar-label truncate">Langganan &amp; Tagihan</span>
                 </a>
                 @endif
 

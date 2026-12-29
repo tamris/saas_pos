@@ -94,7 +94,12 @@ class CheckoutService
 
             $totalAmount = round($taxableBase + $taxAmount + $takeawayFee, 2);
 
-            $invoiceNumber = 'INV-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4));
+            $prefix = current_tenant()?->invoicePrefix() ?? 'TK';
+            $datePart = now()->format('ymd');
+            $todaySeq = Transaction::query()
+                ->whereDate('created_at', now()->toDateString())
+                ->count() + 1;
+            $invoiceNumber = sprintf('%s-%s-%03d', $prefix, $datePart, $todaySeq);
 
             $transaction = Transaction::query()->create([
                 'cashier_shift_id' => $meta['cashier_shift_id'] ?? null,

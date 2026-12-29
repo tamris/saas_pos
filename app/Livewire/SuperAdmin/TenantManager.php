@@ -4,15 +4,18 @@ namespace App\Livewire\SuperAdmin;
 
 use App\Actions\ProvisionNewTenantAction;
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\Tenant;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.admin')]
-#[Title('Super Admin — Kelola Tenant')]
+#[Title('Kelola Tenant')]
 class TenantManager extends Component
 {
     use WithPagination;
@@ -94,17 +97,77 @@ class TenantManager extends Component
 
     public function extendSubscription(int $tenantId, int $days = 30): void
     {
-        $tenant = Tenant::query()->findOrFail($tenantId);
+        $tenant = Tenant::query()->with('plan')->findOrFail($tenantId);
         $baseDate = $tenant->expires_at && $tenant->expires_at->isFuture()
             ? $tenant->expires_at
             : now();
+        $newEndsAt = $baseDate->copy()->addDays($days);
 
-        $tenant->update([
-            'status' => 'active',
-            'expires_at' => $baseDate->copy()->addDays($days),
-        ]);
+        DB::transaction(function () use ($tenant, $baseDate, $newEndsAt): void {
+            $tenant->update([
+                'status' => 'active',
+                'expires_at' => $newEndsAt,
+            ]);
 
-        session()->flash('status', "Masa aktif {$tenant->name} diperpanjang {$days} hari.");
+            if ($tenant->plan_id) {
+                Subscription::query()->create([
+                    'tenant_id' => $tenant->id,
+                    'plan_id' => $tenant->plan_id,
+                    'invoice_number' => 'SUB-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
+                    'amount' => (float) ($tenant->plan?->price_monthly ?? 0),
+                    'billing_cycle' => 'monthly',
+                    'status' => 'paid',
+                    'starts_at' => $baseDate,
+                    'ends_at' => $newEndsAt,
+                    'paid_at' => now(),
+                    'payment_method' => 'bank_transfer',
+                ]);
+            }
+        });
+
+        session()->flash('status', "Masa aktif {$tenant->name} diperpanjang {$days} hari & invoice dicatat lunas.");
+    }
+
+    public function approveSubscription(int $subscriptionId): void
+    {
+        $subscription = Subscription::query()
+            ->with(['tenant', 'plan'])
+            ->where('status', 'pending')
+            ->findOrFail($subscriptionId);
+
+        $tenant = $subscription->tenant;
+        $days = $subscription->billing_cycle === 'yearly' ? 365 : 30;
+        $baseDate = $tenant->expires_at && $tenant->expires_at->isFuture()
+            ? $tenant->expires_at
+            : now();
+        $newEndsAt = $baseDate->copy()->addDays($days);
+
+        DB::transaction(function () use ($subscription, $tenant, $baseDate, $newEndsAt): void {
+            $subscription->update([
+                'status' => 'paid',
+                'starts_at' => $baseDate,
+                'ends_at' => $newEndsAt,
+                'paid_at' => now(),
+            ]);
+
+            $tenant->update([
+                'plan_id' => $subscription->plan_id,
+                'status' => 'active',
+                'expires_at' => $newEndsAt,
+            ]);
+        });
+
+        session()->flash('status', "Pembayaran {$subscription->invoice_number} ({$tenant->name}) dikonfirmasi lunas.");
+    }
+
+    public function rejectSubscription(int $subscriptionId): void
+    {
+        $subscription = Subscription::query()
+            ->where('status', 'pending')
+            ->findOrFail($subscriptionId);
+
+        $subscription->update(['status' => 'cancelled']);
+        session()->flash('status', "Invoice {$subscription->invoice_number} ditolak.");
     }
 
     public function render(): View
@@ -126,10 +189,17 @@ class TenantManager extends Component
 
         $stats = [
             'total' => Tenant::query()->count(),
-            'active' => Tenant::query()->whereIn('status', ['active', 'trial'])->count(),
+            'active' => Tenant::query()->where('status', 'active')->count(),
+            'trial' => Tenant::query()->where('status', 'trial')->count(),
             'suspended' => Tenant::query()->where('status', 'suspended')->count(),
         ];
 
-        return view('livewire.super-admin.tenant-manager', compact('tenants', 'plans', 'stats'));
+        $pendingSubscriptions = Subscription::query()
+            ->with(['tenant', 'plan'])
+            ->where('status', 'pending')
+            ->latest()
+            ->get();
+
+        return view('livewire.super-admin.tenant-manager', compact('tenants', 'plans', 'stats', 'pendingSubscriptions'));
     }
 }

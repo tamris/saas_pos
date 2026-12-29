@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', 'Tak Kasirin POS — Sistem POS, Resep & HPP Khusus Coffee Shop')
+@section('title', 'Tak Kasirin POS — Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
 
 @section('content')
 <div class="min-h-screen flex flex-col">
@@ -44,10 +44,10 @@
         <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {{-- Left Copy --}}
             <div class="lg:col-span-6 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-stone-300/80 bg-white text-[11px] font-semibold tracking-wide text-stone-600 uppercase">
+                <!-- <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-stone-300/80 bg-white text-[11px] font-semibold tracking-wide text-stone-600 uppercase">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                    Teruji di Operasional Coffee Shop Harian
-                </div>
+                    Teruji di Operasional Coffee Shop &amp; F&amp;B Harian
+                </div> -->
 
                 <h1 class="text-4xl sm:text-[52px] font-extrabold tracking-[-0.03em] text-[#141A18] leading-[1.08]">
                     Kasir cepat, resep akurat, margin
@@ -56,7 +56,7 @@
 
                 <p class="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-lg">
                     Kebanyakan POS cuma mencatat omzet, lalu membiarkan owner menebak-nebak profit.
-                    <strong class="font-semibold text-[#141A18]">Tak Kasirin</strong> menghubungkan setiap gelas terjual langsung ke takaran bahan baku, HPP otomatis, kontrol shift, hingga laporan Telegram owner.
+                    <strong class="font-semibold text-[#141A18]">Tak Kasirin</strong> menghubungkan setiap pesanan di coffee shop maupun restoran langsung ke takaran bahan baku, HPP otomatis, kontrol shift, hingga laporan Telegram owner.
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
@@ -256,7 +256,7 @@
             <div class="max-w-xl">
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#102F15]">Dirancang dari Lantai Bar</p>
                 <h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18] leading-tight">
-                    Semua yang dibutuhkan coffee shop,
+                    Semua yang dibutuhkan bisnis F&amp;B,
                     <span class="font-serif-editorial italic font-normal text-[#102F15]">tanpa fitur pajangan.</span>
                 </h2>
             </div>
@@ -354,7 +354,7 @@
     </section>
 
     {{-- Pricing Section --}}
-    <section id="harga" class="py-20 bg-white border-t border-stone-200/80">
+    <section id="harga" class="py-20 bg-white border-t border-stone-200/80" x-data="{ cycle: 'monthly' }">
         <div class="max-w-6xl mx-auto px-5 sm:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
@@ -364,14 +364,29 @@
                         <span class="font-serif-editorial italic font-normal text-[#102F15]">kafe bertumbuh.</span>
                     </h2>
                 </div>
-                <p class="text-sm text-stone-500 max-w-sm">
-                    Tanpa biaya tersembunyi atau potongan komisi per transaksi.
-                </p>
+
+                <div class="inline-flex p-1 rounded-xl bg-stone-100 border border-stone-200/90 self-start md:self-auto">
+                    <button type="button" @click="cycle = 'monthly'"
+                            class="px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
+                            :class="cycle === 'monthly' ? 'bg-[#102F15] text-white shadow-sm' : 'text-stone-600 hover:text-[#141A18]'">
+                        Bulanan
+                    </button>
+                    <button type="button" @click="cycle = 'yearly'"
+                            class="px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
+                            :class="cycle === 'yearly' ? 'bg-[#102F15] text-white shadow-sm' : 'text-stone-600 hover:text-[#141A18]'">
+                        Tahunan
+                    </button>
+                </div>
             </div>
 
             <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
                 @foreach ($plans as $plan)
-                    @php $isPro = $plan->slug === 'pro'; @endphp
+                    @php
+                        $isPro = $plan->slug === 'pro';
+                        $monthlyPrice = (float) $plan->price_monthly;
+                        $yearlyNormal = $monthlyPrice * 12;
+                        $yearlyPrice = (float) ($plan->price_yearly ?? $yearlyNormal);
+                    @endphp
                     <div class="p-7 rounded-2xl flex flex-col justify-between border transition-all {{ $isPro ? 'bg-[#102F15] text-white border-[#102F15] shadow-xl' : 'bg-[#F7F7F5] text-[#141A18] border-stone-200/90' }}">
                         <div>
                             <div class="flex items-center justify-between">
@@ -381,9 +396,37 @@
                                 @endif
                             </div>
 
-                            <div class="mt-5 flex items-baseline gap-1">
-                                <span class="text-3xl font-extrabold tracking-tight tabular-nums">Rp {{ number_format((float) $plan->price_monthly, 0, ',', '.') }}</span>
-                                <span class="text-xs {{ $isPro ? 'text-stone-300' : 'text-stone-500' }}">/bulan</span>
+                            <div class="mt-5">
+                                @if ($plan->slug === 'starter')
+                                    <div x-show="cycle === 'monthly'">
+                                        <div class="text-xs line-through tabular-nums text-stone-400">
+                                            Rp {{ number_format($monthlyPrice, 0, ',', '.') }}/bulan
+                                        </div>
+                                        <div class="flex items-baseline gap-1.5">
+                                            <span class="text-3xl font-extrabold tracking-tight text-[#102F15]">Gratis</span>
+                                            <span class="text-xs font-semibold text-emerald-700">14 hari pertama</span>
+                                        </div>
+                                    </div>
+                                    <div x-show="cycle === 'yearly'" x-cloak>
+                                        <div class="text-xs line-through tabular-nums text-stone-400">
+                                            Rp {{ number_format($yearlyNormal, 0, ',', '.') }}/tahun
+                                        </div>
+                                        <div class="flex items-baseline gap-1">
+                                            <span class="text-3xl font-extrabold tracking-tight tabular-nums">Rp {{ number_format($yearlyPrice, 0, ',', '.') }}</span>
+                                            <span class="text-xs text-stone-500">/tahun</span>
+                                        </div>
+                                        <div class="mt-1 text-[11px] font-semibold text-emerald-700">Termasuk gratis 14 hari pertama</div>
+                                    </div>
+                                @else
+                                    <div x-show="cycle === 'yearly'" x-cloak class="text-xs line-through tabular-nums {{ $isPro ? 'text-stone-400' : 'text-stone-400' }}">
+                                        Rp {{ number_format($yearlyNormal, 0, ',', '.') }}
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span x-show="cycle === 'monthly'" class="text-3xl font-extrabold tracking-tight tabular-nums">Rp {{ number_format($monthlyPrice, 0, ',', '.') }}</span>
+                                        <span x-show="cycle === 'yearly'" x-cloak class="text-3xl font-extrabold tracking-tight tabular-nums">Rp {{ number_format($yearlyPrice, 0, ',', '.') }}</span>
+                                        <span class="text-xs {{ $isPro ? 'text-stone-300' : 'text-stone-500' }}" x-text="cycle === 'yearly' ? '/tahun' : '/bulan'">/bulan</span>
+                                    </div>
+                                @endif
                             </div>
 
                             @php
@@ -393,8 +436,8 @@
                                     ['POS Kasir, Shift & Arus Kas', true],
                                     ['Mode Offline & Auto-Sync Cloud', true],
                                     ['Cetak Multi-Printer (Kasir, Bar, Dapur)', true],
-                                    ['Bahan Baku, Resep & HPP Otomatis', $plan->hasFeature('inventory_hpp')],
-                                    ['Membership & Poin Loyalti', $plan->hasFeature('loyalty')],
+                                    ['Add-ons, Bahan Baku, Resep & HPP Otomatis', $plan->hasFeature('inventory_hpp')],
+                                    ['Pajak (PB1/PPN), Member Card & Poin Loyalti', $plan->hasFeature('loyalty')],
                                     ['Notifikasi Telegram Owner', $plan->hasFeature('telegram')],
                                 ];
                             @endphp
@@ -413,9 +456,9 @@
                             </ul>
                         </div>
 
-                        <a href="{{ route('register', ['plan' => $plan->id]) }}"
+                        <a :href="'{{ route('register', ['plan' => $plan->id]) }}&cycle=' + cycle"
                            class="mt-8 block text-center py-3 px-4 rounded-xl text-sm font-semibold transition-colors {{ $isPro ? 'bg-[#D8CBB7] hover:bg-white text-[#0D1A0F]' : 'bg-[#141A18] hover:bg-[#102F15] text-white' }}">
-                            Mulai dengan {{ $plan->name }}
+                            {{ $plan->slug === 'starter' ? 'Coba Gratis 14 Hari' : 'Mulai dengan ' . $plan->name }}
                         </a>
                     </div>
                 @endforeach
@@ -424,32 +467,40 @@
     </section>
 
     {{-- Minimalist Final CTA --}}
-    <section class="py-20 bg-[#F7F7F5] border-t border-stone-200/80">
-        <div class="max-w-4xl mx-auto px-5 sm:px-8 text-center">
-            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18]">
-                Siap rapikan operasional coffee shop Anda
-                <span class="font-serif-editorial italic font-normal text-[#102F15]">hari ini?</span>
-            </h2>
-            <p class="mt-4 text-sm sm:text-base text-stone-600 max-w-xl mx-auto">
-                Coba langsung semua fitur Apps Kasir Offline-First, Web Back Office, resep, dan HPP selama 14 hari gratis.
-            </p>
-            <div class="mt-8 flex justify-center">
-                <a href="{{ route('register') }}"
-                   class="px-7 py-3.5 rounded-xl bg-[#102F15] hover:bg-[#194320] text-white text-sm font-semibold transition-colors">
-                    Buat Akun Kafe Gratis
-                </a>
+    <section class="py-16 sm:py-20 bg-[#F7F7F5] border-t border-stone-200/80">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8">
+            <div class="rounded-3xl bg-[#102F15] text-white px-6 py-12 sm:px-12 sm:py-16 text-center shadow-xl border border-white/10">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D8CBB7]">Mulai Sekarang</p>
+                <h2 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-tight max-w-2xl mx-auto">
+                    Siap rapikan operasional coffee shop &amp; resto Anda
+                    <span class="font-serif-editorial italic font-normal text-[#D8CBB7]">hari ini?</span>
+                </h2>
+                <p class="mt-4 text-sm sm:text-[15px] text-stone-300 max-w-lg mx-auto leading-relaxed">
+                    Coba langsung Apps Kasir Offline-First, cetak multi-printer, Web Back Office, resep, dan HPP selama 14 hari gratis.
+                </p>
+                <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <a href="{{ route('register') }}"
+                       class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#D8CBB7] hover:bg-white text-[#0D1A0F] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2">
+                        <span>Buat Akun Kafe Gratis</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                    </a>
+                    <a href="{{ route('login') }}"
+                       class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition-colors">
+                        Sudah Punya Akun? Masuk
+                    </a>
+                </div>
             </div>
         </div>
     </section>
 
     {{-- Clean Footer --}}
     <footer class="mt-auto py-8 bg-white border-t border-stone-200/80 text-xs text-stone-500">
-        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded bg-[#102F15] text-[#D8CBB7] font-bold text-[10px] flex items-center justify-center">TK</span>
+                <span class="w-6 h-6 rounded-md bg-[#102F15] text-[#D8CBB7] font-bold text-[10px] flex items-center justify-center">TK</span>
                 <span class="font-semibold text-[#141A18]">Tak Kasirin POS</span>
             </div>
-            <span>&copy; {{ date('Y') }} Tak Kasirin. Dibangun khusus untuk Coffee Shop &amp; F&amp;B Indonesia.</span>
+            <p class="leading-relaxed">&copy; {{ date('Y') }} Tak Kasirin. Dibangun khusus untuk Coffee Shop &amp; F&amp;B Indonesia.</p>
         </div>
     </footer>
 

@@ -20,39 +20,38 @@ class DemoTenantSeeder extends Seeder
     public function run(): void
     {
         $proPlan = Plan::query()->where('slug', 'pro')->first();
-        $starterPlan = Plan::query()->where('slug', 'starter')->first();
 
         $demos = [
             [
-                'shop_name' => 'Kopi Senja',
-                'slug' => 'kopi-senja',
-                'owner_name' => 'Owner Kopi Senja',
-                'owner_email' => 'owner@kopisenja.test',
+                'shop_name' => 'Cemara Sore',
+                'slug' => 'cemara-sore',
+                'owner_name' => 'Owner Cemara Sore',
+                'owner_email' => 'owner@cemarasore.test',
                 'owner_phone' => '081234567801',
-                'cashier_email' => 'kasir@kopisenja.test',
+                'cashier_email' => 'kasir@cemarasore.test',
                 'password' => 'password',
                 'plan_id' => $proPlan?->id,
                 'status' => 'active',
                 'products' => [
-                    ['name' => 'Kopi Susu Gula Aren', 'category' => 'Coffee', 'price' => 24000, 'beans_qty' => 18, 'milk_qty' => 150],
-                    ['name' => 'Iced Americano', 'category' => 'Coffee', 'price' => 20000, 'beans_qty' => 18, 'milk_qty' => 0],
-                    ['name' => 'Matcha Latte', 'category' => 'Non-Coffee', 'price' => 26000, 'beans_qty' => 0, 'milk_qty' => 150],
+                    ['name' => 'Kopi Susu Cemara', 'category' => 'Espresso & Coffee', 'price' => 24000, 'beans_qty' => 18, 'milk_qty' => 150],
+                    ['name' => 'Iced Americano', 'category' => 'Espresso & Coffee', 'price' => 20000, 'beans_qty' => 18, 'milk_qty' => 0],
+                    ['name' => 'Matcha Latte', 'category' => 'Non-Coffee & Tea', 'price' => 26000, 'beans_qty' => 0, 'milk_qty' => 150],
                 ],
             ],
             [
-                'shop_name' => 'Ruang Seduh',
-                'slug' => 'ruang-seduh',
-                'owner_name' => 'Owner Ruang Seduh',
-                'owner_email' => 'owner@ruangseduh.test',
+                'shop_name' => 'Noli Coffee & Space',
+                'slug' => 'noli-coffee-space',
+                'owner_name' => 'Owner Noli Coffee',
+                'owner_email' => 'owner@nolicoffee.test',
                 'owner_phone' => '081234567802',
-                'cashier_email' => 'kasir@ruangseduh.test',
+                'cashier_email' => 'kasir@nolicoffee.test',
                 'password' => 'password',
-                'plan_id' => $starterPlan?->id ?? $proPlan?->id,
-                'status' => 'trial',
+                'plan_id' => $proPlan?->id,
+                'status' => 'active',
                 'products' => [
-                    ['name' => 'Cappuccino Hot', 'category' => 'Coffee', 'price' => 28000, 'beans_qty' => 18, 'milk_qty' => 140],
-                    ['name' => 'V60 Manual Brew', 'category' => 'Coffee', 'price' => 30000, 'beans_qty' => 15, 'milk_qty' => 0],
-                    ['name' => 'Croissant Butter', 'category' => 'Pastry', 'price' => 25000, 'beans_qty' => 0, 'milk_qty' => 0],
+                    ['name' => 'Americano', 'category' => 'Espresso & Coffee', 'price' => 16000, 'beans_qty' => 18, 'milk_qty' => 0],
+                    ['name' => 'Berry Matcha', 'category' => 'Non-Coffee & Tea', 'price' => 22000, 'beans_qty' => 0, 'milk_qty' => 140],
+                    ['name' => 'Chicken Strips', 'category' => 'Snacks & Sides', 'price' => 20000, 'beans_qty' => 0, 'milk_qty' => 0],
                 ],
             ],
         ];
@@ -84,7 +83,7 @@ class DemoTenantSeeder extends Seeder
                 'name' => 'Kasir '.$demo['shop_name'],
                 'email' => $demo['cashier_email'],
                 'password' => $demo['password'],
-                'pin' => '1234',
+                'pin' => '123456',
                 'role' => 'cashier',
                 'is_active' => true,
             ]);
@@ -116,7 +115,7 @@ class DemoTenantSeeder extends Seeder
                     if (! isset($categoryMap[$catName])) {
                         $categoryMap[$catName] = Category::query()->create([
                             'name' => $catName,
-                            'station' => $catName === 'Pastry' ? 'kitchen' : 'bar',
+                            'station' => $catName === 'Snacks & Sides' ? 'kitchen' : 'bar',
                             'is_active' => true,
                         ]);
                     }
@@ -148,7 +147,7 @@ class DemoTenantSeeder extends Seeder
                 }
 
                 Customer::query()->create([
-                    'name' => 'Pelanggan Demo '.$demo['shop_name'],
+                    'name' => 'Pelanggan '.$demo['shop_name'],
                     'phone' => $demo['owner_phone'],
                     'points_balance' => 10,
                 ]);

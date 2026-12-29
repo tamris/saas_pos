@@ -35,7 +35,7 @@ class ProvisionNewTenantAction
         return DB::transaction(function () use ($data): array {
             $plan = ! empty($data['plan_id'])
                 ? Plan::query()->find($data['plan_id'])
-                : Plan::query()->where('slug', 'pro')->first();
+                : Plan::query()->where('slug', 'starter')->first();
 
             $slug = $this->generateUniqueSlug($data['slug'] ?? $data['shop_name']);
             $trialDays = $data['trial_days'] ?? 14;
