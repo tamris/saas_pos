@@ -3,33 +3,32 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IngredientRecipe extends Model
 {
     use BelongsToTenant;
-
     protected $fillable = [
         'tenant_id',
         'parent_ingredient_id',
         'child_ingredient_id',
-        'qty',
+        'amount',
+        'unit',
+        'cost_subtotal',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'qty' => 'decimal:3',
-        ];
-    }
+    protected $casts = [
+        'amount' => 'decimal:3',
+        'cost_subtotal' => 'decimal:2',
+    ];
 
-    public function parentIngredient(): BelongsTo
+    public function parentIngredient()
     {
         return $this->belongsTo(Ingredient::class, 'parent_ingredient_id');
     }
 
-    public function childIngredient(): BelongsTo
+    public function childIngredient()
     {
         return $this->belongsTo(Ingredient::class, 'child_ingredient_id');
     }

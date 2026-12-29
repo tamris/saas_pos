@@ -1,0 +1,1038 @@
+<?php
+
+namespace App\Livewire\Hpp;
+
+use Livewire\Component;
+use App\Models\Product;
+use App\Models\Category;
+use App\Models\Ingredient;
+use App\Models\Setting;
+use App\Services\HppUnitService;
+use App\Services\IngredientService;
+use Livewire\WithPagination;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
+
+#[Layout('components.layouts.app')]
+#[Title('HPP & Margin - POS Cafe')]
+class HppIndex extends Component
+{
+    use WithPagination;
+
+    public $search = '';
+    public $categoryFilter = '';
+    public $sortBy = 'name_asc';
+    
+    // Quick Edit State
+    public $showEditModal = false;
+    public $editingProduct = null;
+    public $harga_beli = 0;
+    public $price = 0;
+
+    // Calculator State (Persisted in URL so F5 refresh & Back/Forward stay inside calculator)
+    #[Url(as: 'calc', except: false)]
+    public $showCalculator = false;
+
+    #[Url(as: 'product', except: '')]
+    public $selected_product_id = ''; // ID produk yang dipilih dari database
+    public $nama_produk = '';
+    public $category_id = '';
+    public $tipe_output = 'produk_jadi'; // 'produk_jadi' | 'setengah_jadi'
+    public $mode_perhitungan = 'satuan'; // 'satuan' | 'batch'
+    public $bahan_baku = [];
+    public $alokasi_biaya_tetap = ''; // default kosong agar menampilkan placeholder 0
+    public $kenaikan_persen = 0; // slider
+    public $selected_tier = 'standar'; // 'kompetitif' | 'standar' | 'premium' | 'manual'
+
+    // Alokasi Biaya Tetap / Operasional Bulanan State
+    public $mode_alokasi_ops = 'rincian'; // 'rincian' | 'manual'
+    public $manual_alokasi_type = 'nominal'; // 'nominal' | 'percent'
+    public $manual_alokasi_persen = '';
+    public $target_penjualan_bulanan = 3000; // Estimasi total porsi seluruh menu terjual/bulan (basis pembagi beban tetap)
+    public $biaya_tetap_items = [
+        ['nama' => 'Biaya Sewa Dapur / Tempat Usaha', 'nominal' => 1000000],
+        ['nama' => 'Biaya Listrik, Air & Gas', 'nominal' => 300000],
+        ['nama' => 'Biaya Gaji Barista / Karyawan', 'nominal' => 1500000],
+        ['nama' => 'Biaya Penyusutan Alat / Mesin Kopi', 'nominal' => 200000],
+    ];
+
+    // Target & Proyeksi Penjualan State
+    public $target_laba_bulanan = 5000000; // Default kosong agar user input sendiri
+    public $hari_operasional_sebulan = 30; // 30 hari
+
+    public function addBiayaTetapItem()
+    {
+        $this->mode_alokasi_ops = 'rincian';
+        $this->biaya_tetap_items[] = [
+            'nama' => '',
+            'nominal' => '',
+        ];
+        $this->updatePriceFromSelectedTier();
+    }
+
+    public function removeBiayaTetapItem($index)
+    {
+        $this->mode_alokasi_ops = 'rincian';
+        unset($this->biaya_tetap_items[$index]);
+        $this->biaya_tetap_items = array_values($this->biaya_tetap_items);
+        $this->updatePriceFromSelectedTier();
+    }
+
+    public function resetBiayaTetapPreset()
+    {
+        $this->mode_alokasi_ops = 'rincian';
+        $this->biaya_tetap_items = [
+            ['nama' => 'Biaya Sewa Dapur / Tempat Usaha', 'nominal' => 1000000],
+            ['nama' => 'Biaya Listrik, Air & Gas', 'nominal' => 300000],
+            ['nama' => 'Biaya Gaji Barista / Karyawan', 'nominal' => 1500000],
+            ['nama' => 'Biaya Penyusutan Alat / Mesin Kopi', 'nominal' => 200000],
+        ];
+        $this->updatePriceFromSelectedTier();
+        $this->notify('info', 'Preset biaya operasional cafe berhasil dimuat.');
+    }
+
+    public function updated($property = null)
+    {
+        if (!$property) return;
+
+        if ($property === 'price') {
+            if ($this->selected_tier !== 'manual') {
+                $this->syncSelectedTier();
+            }
+            unset($this->hppCalculation);
+            unset($this->salesProjection);
+            return;
+        }
+
+        // Smart 2-Way Unit Auto-Sync & Live Recalculation pada Komponen Bahan Baku
+        if (preg_match('/^bahan_baku\.(\d+)\.(.+)$/', $property, $matches)) {
+            $idx = (int) $matches[1];
+            $field = $matches[2];
+
+            if (isset($this->bahan_baku[$idx])) {
+                if ($field === 'nama' && !empty($this->bahan_baku[$idx]['ingredient_id'])) {
+                    $linked = Ingredient::find($this->bahan_baku[$idx]['ingredient_id']);
+                    if (!$linked || strtolower(trim((string) $this->bahan_baku[$idx]['nama'])) !== strtolower(trim($linked->name))) {
+                        $this->bahan_baku[$idx]['ingredient_id'] = null;
+                    }
+                } elseif ($field === 'satuan_beli') {
+                    $buyUnit = HppUnitService::normalizeUnit($this->bahan_baku[$idx]['satuan_beli'] ?? 'kg');
+                    $this->bahan_baku[$idx]['satuan_beli'] = $buyUnit;
+                    $recommended = HppUnitService::recommendedTakaranForBuyUnit($buyUnit);
+                    if ($recommended !== null && ($this->bahan_baku[$idx]['satuan_takaran'] ?? '') !== $recommended) {
+                        $this->bahan_baku[$idx]['satuan_takaran'] = $recommended;
+                    }
+                } elseif ($field === 'satuan_takaran') {
+                    $takaranUnit = HppUnitService::normalizeUnit($this->bahan_baku[$idx]['satuan_takaran'] ?? 'gram');
+                    $this->bahan_baku[$idx]['satuan_takaran'] = $takaranUnit;
+                    $buyUnit = $this->bahan_baku[$idx]['satuan_beli'] ?? 'kg';
+                    $eval = HppUnitService::evaluate($takaranUnit, $buyUnit);
+                    if (!$eval['compatible']) {
+                        $this->bahan_baku[$idx]['satuan_beli'] = HppUnitService::recommendedBuyUnitForTakaran($takaranUnit);
+                    }
+                }
+
+                if (in_array($field, ['takaran', 'satuan_takaran', 'harga_beli', 'jumlah_beli', 'satuan_beli'], true)) {
+                    $this->calculateSubtotal($idx);
+                    return;
+                }
+            }
+        }
+
+        if (
+            str_starts_with($property, 'biaya_tetap_items') ||
+            str_starts_with($property, 'bahan_baku') ||
+            in_array($property, [
+                'target_penjualan_bulanan',
+                'kenaikan_persen',
+                'mode_alokasi_ops',
+                'manual_alokasi_type',
+                'manual_alokasi_persen',
+                'alokasi_biaya_tetap',
+                'selected_tier',
+                'target_laba_bulanan',
+                'hari_operasional_sebulan',
+            ])
+        ) {
+            $this->updatePriceFromSelectedTier();
+        }
+    }
+
+    public function updatePriceFromSelectedTier()
+    {
+        unset($this->hppCalculation);
+        unset($this->pricingTiers);
+        unset($this->salesProjection);
+
+        if ($this->selected_tier === 'manual') {
+            return;
+        }
+
+        $tiers = $this->pricingTiers();
+        if (!empty($this->selected_tier) && isset($tiers[$this->selected_tier])) {
+            $this->price = (float) $tiers[$this->selected_tier]['harga'];
+        }
+    }
+
+    public function setModeAlokasi($mode)
+    {
+        $this->mode_alokasi_ops = $mode;
+        $this->updatePriceFromSelectedTier();
+    }
+
+    public function setManualAlokasiType(string $type)
+    {
+        if (in_array($type, ['nominal', 'percent'], true)) {
+            $this->manual_alokasi_type = $type;
+            $this->updatePriceFromSelectedTier();
+        }
+    }
+
+    public function selectTier($tierKey)
+    {
+        $this->selected_tier = $tierKey;
+        if ($tierKey === 'manual') {
+            return;
+        }
+        $tiers = $this->pricingTiers();
+        if (isset($tiers[$tierKey])) {
+            $this->price = (float) $tiers[$tierKey]['harga'];
+        }
+    }
+
+    public function syncSelectedTier()
+    {
+        $tiers = $this->pricingTiers();
+        if (empty($tiers) || $this->price <= 0) {
+            $this->selected_tier = 'standar';
+            return;
+        }
+
+        $currentPrice = (float) $this->price;
+        $closestTier = 'standar';
+        $minDiff = PHP_FLOAT_MAX;
+
+        foreach ($tiers as $key => $data) {
+            $diff = abs($currentPrice - (float) $data['harga']);
+            if ($diff < $minDiff) {
+                $minDiff = $diff;
+                $closestTier = $key;
+            }
+        }
+
+        $this->selected_tier = $closestTier;
+    }
+
+    public function updatedSelectedProductId($value)
+    {
+        if (!empty($value)) {
+            $product = Product::with('ingredients')->find($value);
+            if ($product) {
+                $this->nama_produk = $product->name;
+                $this->category_id = $product->category_id;
+                $this->price = (float) $product->price;
+                
+                // Muat konfigurasi alokasi biaya operasional yang tersimpan
+                $meta = $product->ai_pricing_data;
+                $savedTier = null;
+                if (is_array($meta) && isset($meta['mode_alokasi_ops'])) {
+                    $this->mode_alokasi_ops = $meta['mode_alokasi_ops'];
+                    if ($this->mode_alokasi_ops === 'manual') {
+                        $this->manual_alokasi_type = ($meta['manual_alokasi_type'] ?? 'nominal') === 'percent' ? 'percent' : 'nominal';
+                        $this->manual_alokasi_persen = isset($meta['manual_alokasi_persen']) && $meta['manual_alokasi_persen'] !== ''
+                            ? (float) $meta['manual_alokasi_persen']
+                            : '';
+                        $this->alokasi_biaya_tetap = !empty($meta['manual_alokasi_nominal']) 
+                            ? (float) $meta['manual_alokasi_nominal'] 
+                            : ((float) $product->operational_cost ?: '');
+                    } else {
+                        // Jika mode Rekomendasi/Rincian, kosongkan input manual agar tidak tercampur
+                        $this->manual_alokasi_type = 'nominal';
+                        $this->manual_alokasi_persen = '';
+                        $this->alokasi_biaya_tetap = '';
+                    }
+
+                    if (isset($meta['selected_tier']) && in_array($meta['selected_tier'], ['kompetitif', 'standar', 'premium', 'manual'], true)) {
+                        $savedTier = $meta['selected_tier'];
+                        $this->selected_tier = $savedTier;
+                    }
+                    if (isset($meta['kenaikan_persen'])) {
+                        $this->kenaikan_persen = $meta['kenaikan_persen'];
+                    }
+                } else {
+                    // Default untuk produk yang belum memiliki metadata
+                    $this->mode_alokasi_ops = 'rincian';
+                    $this->manual_alokasi_type = 'nominal';
+                    $this->manual_alokasi_persen = '';
+                    $this->alokasi_biaya_tetap = '';
+                    $this->kenaikan_persen = 0;
+                    $this->selected_tier = 'standar';
+                }
+                
+                if ($product->ingredients->count() > 0) {
+                    $this->bahan_baku = [];
+                    foreach ($product->ingredients as $ing) {
+                        $unit = HppUnitService::normalizeUnit($ing->unit);
+                        $buyUnit = HppUnitService::normalizeUnit($ing->buy_unit);
+                        $eval = HppUnitService::evaluate($unit, $buyUnit);
+                        $this->bahan_baku[] = [
+                            'ingredient_id' => $ing->ingredient_id,
+                            'nama' => $ing->name,
+                            'takaran' => ((float) $ing->amount > 0) ? (float) $ing->amount : '',
+                            'satuan_takaran' => $unit,
+                            'harga_beli' => ((float) $ing->buy_price > 0) ? (float) $ing->buy_price : '',
+                            'jumlah_beli' => ((float) $ing->buy_amount > 0) ? (float) $ing->buy_amount : 1,
+                            'satuan_beli' => $buyUnit,
+                            'subtotal' => $eval['compatible'] ? (float) $ing->subtotal : 0,
+                            'unit_warning' => $eval['warning'],
+                        ];
+                    }
+                    if ($savedTier === null) {
+                        $this->syncSelectedTier();
+                    }
+                    $this->notify('info', 'Memuat resep & biaya operasional tersimpan untuk ' . $product->name);
+                } else {
+                    $this->bahan_baku = [];
+                    $this->addIngredientRow();
+                    $this->selected_tier = $savedTier ?? 'standar';
+                    $this->notify('info', 'Produk ' . $product->name . ' dipilih. Silakan isi bahan baku atau gunakan AI.');
+                }
+            }
+        } else {
+            $this->selected_product_id = '';
+            $this->nama_produk = '';
+            $this->category_id = '';
+            $this->price = 0;
+            $this->alokasi_biaya_tetap = '';
+            $this->manual_alokasi_type = 'nominal';
+            $this->manual_alokasi_persen = '';
+            $this->mode_alokasi_ops = 'rincian';
+            $this->kenaikan_persen = 0;
+            $this->selected_tier = 'standar';
+            $this->bahan_baku = [];
+            $this->addIngredientRow();
+        }
+    }
+
+    public function applyPricingTier($tierKey)
+    {
+        $tiers = $this->pricingTiers();
+        if (isset($tiers[$tierKey])) {
+            $this->price = $tiers[$tierKey]['harga'];
+            $this->selected_tier = $tierKey;
+            $this->notify('success', 'Harga jual kasir disetel ke Rp ' . number_format($this->price, 0, ',', '.') . ' (' . ucfirst($tierKey) . ')');
+        }
+    }
+
+    public function notify($type, $message)
+    {
+        $this->dispatch('show-toast', type: $type, message: $message);
+    }
+
+    public function editProductInCalculator($productId)
+    {
+        $this->showCalculator = true;
+        $this->selected_product_id = $productId;
+        $this->updatedSelectedProductId($productId);
+    }
+
+    public function openEditModal($productId)
+    {
+        $this->editProductInCalculator($productId);
+    }
+
+    public function closeModal()
+    {
+        $this->showEditModal = false;
+        $this->editingProduct = null;
+        $this->harga_beli = 0;
+        $this->price = 0;
+    }
+
+    public function updateHpp()
+    {
+        $this->validate([
+            'harga_beli' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0',
+        ], [
+            'harga_beli.required' => 'Harga modal (HPP) wajib diisi.',
+            'price.required' => 'Harga jual wajib diisi.'
+        ]);
+
+        if ($this->editingProduct) {
+            $this->editingProduct->update([
+                'harga_beli' => (float) $this->harga_beli,
+                'price' => (float) $this->price
+            ]);
+
+            $this->notify('success', 'HPP & Harga Jual ' . $this->editingProduct->name . ' berhasil diperbarui!');
+            $this->closeModal();
+        }
+    }
+
+    protected function loadGlobalOverheadSettings(): void
+    {
+        $setting = Setting::first();
+        if (!$setting) {
+            return;
+        }
+
+        if (!empty($setting->hpp_target_penjualan_bulanan) && (int) $setting->hpp_target_penjualan_bulanan > 0) {
+            $this->target_penjualan_bulanan = (int) $setting->hpp_target_penjualan_bulanan;
+        }
+
+        if (is_array($setting->hpp_biaya_tetap_items) && count($setting->hpp_biaya_tetap_items) > 0) {
+            $this->biaya_tetap_items = array_values(array_map(fn ($item) => [
+                'nama' => (string) ($item['nama'] ?? ''),
+                'nominal' => isset($item['nominal']) && $item['nominal'] !== '' ? (float) $item['nominal'] : 0,
+            ], $setting->hpp_biaya_tetap_items));
+        }
+    }
+
+    protected function persistGlobalOverheadSettings(): void
+    {
+        $setting = Setting::first();
+        if (!$setting) {
+            return;
+        }
+
+        $cleanItems = array_values(array_filter(array_map(function ($item) {
+            $nama = trim((string) ($item['nama'] ?? ''));
+            $nominal = is_numeric($item['nominal'] ?? null) ? max(0, (float) $item['nominal']) : 0;
+            return ['nama' => $nama, 'nominal' => $nominal];
+        }, is_array($this->biaya_tetap_items) ? $this->biaya_tetap_items : []), fn ($item) => $item['nama'] !== '' || $item['nominal'] > 0));
+
+        $targetBulanan = max(1, (int) ($this->target_penjualan_bulanan ?: 3000));
+
+        $setting->update([
+            'hpp_target_penjualan_bulanan' => $targetBulanan,
+            'hpp_biaya_tetap_items' => $cleanItems,
+        ]);
+    }
+
+    public function mount()
+    {
+        $this->sortBy = session('hpp_sort_by', 'name_asc');
+        $this->loadGlobalOverheadSettings();
+
+        if ($this->showCalculator) {
+            if (!empty($this->selected_product_id)) {
+                $this->updatedSelectedProductId($this->selected_product_id);
+            } elseif (empty($this->bahan_baku)) {
+                $this->addIngredientRow();
+            }
+        }
+    }
+
+    protected function resetCalculatorForm(): void
+    {
+        $this->selected_product_id = '';
+        $this->nama_produk = '';
+        $this->category_id = '';
+        $this->price = 0;
+        $this->alokasi_biaya_tetap = '';
+        $this->manual_alokasi_type = 'nominal';
+        $this->manual_alokasi_persen = '';
+        $this->mode_alokasi_ops = 'rincian';
+        $this->kenaikan_persen = 0;
+        $this->selected_tier = 'standar';
+        $this->bahan_baku = [];
+        $this->resetValidation();
+        unset($this->hppCalculation);
+        unset($this->pricingTiers);
+        unset($this->salesProjection);
+    }
+
+    public function toggleCalculator()
+    {
+        $this->showCalculator = !$this->showCalculator;
+        if ($this->showCalculator) {
+            $this->resetCalculatorForm();
+            $this->addIngredientRow();
+        } else {
+            $this->resetCalculatorForm();
+        }
+    }
+
+    public function addIngredientRow()
+    {
+        $this->bahan_baku[] = [
+            'ingredient_id' => null,
+            'nama' => '',
+            'takaran' => '',
+            'satuan_takaran' => 'gram',
+            'harga_beli' => '',
+            'jumlah_beli' => 1,
+            'satuan_beli' => 'kg',
+            'subtotal' => 0,
+            'unit_warning' => null,
+        ];
+    }
+
+    public function selectMasterIngredient($index, $ingredientId)
+    {
+        if (!isset($this->bahan_baku[$index])) return;
+
+        if (empty($ingredientId)) {
+            $this->bahan_baku[$index]['ingredient_id'] = null;
+            return;
+        }
+
+        $master = Ingredient::find((int) $ingredientId);
+        if (!$master) return;
+
+        // Cegah duplikasi bahan baku yang sama dalam satu resep
+        foreach ($this->bahan_baku as $i => $row) {
+            if ((int) $i === (int) $index) continue;
+            $sameId = !empty($row['ingredient_id']) && (int) $row['ingredient_id'] === (int) $master->id;
+            $sameName = strtolower(trim((string) ($row['nama'] ?? ''))) === strtolower(trim((string) $master->name));
+            if ($sameId || $sameName) {
+                $this->bahan_baku[$index]['ingredient_id'] = null;
+                $this->bahan_baku[$index]['nama'] = '';
+                $this->notify('warning', 'Bahan baku "' . $master->name . '" sudah ada di daftar resep.');
+                return;
+            }
+        }
+
+        $unit = HppUnitService::normalizeUnit($master->unit);
+        $buyUnit = HppUnitService::normalizeUnit($master->buy_unit);
+        $eval = HppUnitService::evaluate($unit, $buyUnit);
+        if (!$eval['compatible']) {
+            $buyUnit = HppUnitService::recommendedBuyUnitForTakaran($unit);
+        }
+
+        $this->bahan_baku[$index]['ingredient_id'] = $master->id;
+        $this->bahan_baku[$index]['nama'] = $master->name;
+        $this->bahan_baku[$index]['satuan_takaran'] = $unit;
+        $this->bahan_baku[$index]['harga_beli'] = (float) $master->buy_price;
+        $this->bahan_baku[$index]['jumlah_beli'] = (float) ($master->buy_amount ?: 1);
+        $this->bahan_baku[$index]['satuan_beli'] = $buyUnit;
+
+        $this->calculateSubtotal($index);
+    }
+
+    public function fixIngredientUnit($index)
+    {
+        if (!isset($this->bahan_baku[$index])) return;
+
+        $row = $this->bahan_baku[$index];
+        $eval = HppUnitService::evaluate(
+            $row['satuan_takaran'] ?? 'gram',
+            $row['satuan_beli'] ?? 'kg'
+        );
+
+        if (!$eval['compatible'] && !empty($eval['warning'])) {
+            $fixField = $eval['warning']['fix_field'];
+            $fixValue = $eval['warning']['fix_value'];
+            $this->bahan_baku[$index][$fixField] = $fixValue;
+        }
+
+        $this->calculateSubtotal($index);
+    }
+
+    public function removeIngredientRow($index)
+    {
+        unset($this->bahan_baku[$index]);
+        $this->bahan_baku = array_values($this->bahan_baku); // reindex
+        $this->updatePriceFromSelectedTier();
+    }
+
+    public function calculateSubtotal($index)
+    {
+        if (!isset($this->bahan_baku[$index])) return;
+
+        $row = $this->bahan_baku[$index];
+        $amount = !empty($row['takaran']) ? (float) $row['takaran'] : 0;
+        $unit = HppUnitService::normalizeUnit($row['satuan_takaran'] ?? 'gram');
+        $buyPrice = !empty($row['harga_beli']) ? (float) $row['harga_beli'] : 0;
+        $buyAmount = !empty($row['jumlah_beli']) ? (float) $row['jumlah_beli'] : 1;
+        $buyUnit = HppUnitService::normalizeUnit($row['satuan_beli'] ?? 'kg');
+
+        $eval = HppUnitService::evaluate($unit, $buyUnit);
+        $this->bahan_baku[$index]['unit_warning'] = $eval['warning'];
+
+        if (!$eval['compatible']) {
+            $this->bahan_baku[$index]['subtotal'] = 0;
+            $this->updatePriceFromSelectedTier();
+            return;
+        }
+
+        $pricePerBuyUnit = $buyAmount > 0 ? $buyPrice / $buyAmount : 0;
+        $subtotal = round($amount * $eval['multiplier'] * $pricePerBuyUnit, 2);
+        $this->bahan_baku[$index]['subtotal'] = $subtotal;
+        $this->updatePriceFromSelectedTier();
+    }
+
+    public function analyzeWithAI()
+    {
+        $this->validate([
+            'nama_produk' => 'required|string|min:3'
+        ], [
+            'nama_produk.required' => 'Nama produk wajib diisi sebelum analisis AI.'
+        ]);
+
+        try {
+            \Illuminate\Support\Facades\Log::info('=== [HPP AI DEBUG] START ANALISIS RESEP ===', [
+                'nama_produk' => $this->nama_produk,
+                'timestamp' => now()->toDateTimeString()
+            ]);
+
+            $service = app(\App\Services\GeminiAIService::class);
+            $prompt = "Buatkan estimasi takaran bahan standar cafe untuk menu: {$this->nama_produk}.
+            ATURAN SATUAN & JUMLAH BELI:
+            1. Bahan per butir/lembar/pcs (Paper Filter, Cup, Tutup, Sedotan, Drip Bag, dll):
+               - Wajib gunakan 'satuan_takaran': 'pcs'
+               - Wajib gunakan 'satuan_beli': 'pcs'
+               - Pada 'jumlah_beli': Wajib isi dengan TOTAL ISI PCS dalam 1 kemasan beli (Contoh: Paper Filter 1 pack isi 100 lembar harga 45000 -> harga_beli: 45000, jumlah_beli: 100, satuan_beli: 'pcs'. Cup 1 pack isi 50 pcs harga 30000 -> harga_beli: 30000, jumlah_beli: 50, satuan_beli: 'pcs').
+            2. Bahan bubuk/kopi/gula/es:
+               - 'satuan_takaran': 'gram'
+               - 'satuan_beli': 'kg' (atau 'gram'), 'jumlah_beli': 1 (jika kg) atau 1000 (jika gram)
+            3. Bahan cair/susu/sirup/air:
+               - 'satuan_takaran': 'ml'
+               - 'satuan_beli': 'liter' (atau 'ml'), 'jumlah_beli': 1 (jika liter) atau 1000 (jika ml). Jika air galon 19L harga 20000 -> harga_beli: 20000, jumlah_beli: 19, satuan_beli: 'liter'.
+
+            Gunakan format JSON array dengan keys:
+            - nama: nama bahan baku (string)
+            - takaran: angka takaran per porsi (number)
+            - satuan_takaran: salah satu dari 'gram', 'ml', 'pcs', 'sachet'
+            - harga_beli: estimasi harga beli pasaran dalam Rupiah (number)
+            - jumlah_beli: total isi kemasan yang dibeli sesuai satuan_beli (number)
+            - satuan_beli: salah satu dari 'kg', 'liter', 'gram', 'ml', 'pcs', 'sachet'";
+            
+            \Illuminate\Support\Facades\Log::info('[HPP AI DEBUG] Mengirim prompt ke Gemini...');
+            $startTime = microtime(true);
+            
+            $data = $service->generateJson($prompt);
+            $duration = round(microtime(true) - $startTime, 2);
+
+            \Illuminate\Support\Facades\Log::info('[HPP AI DEBUG] Respons AI diterima!', [
+                'durasi_detik' => $duration,
+                'jumlah_bahan' => is_array($data) ? count($data) : 0,
+                'data_mentah' => $data
+            ]);
+
+            if (is_array($data) && count($data) > 0) {
+                $this->bahan_baku = [];
+                foreach ($data as $idx => $item) {
+                    $item = HppUnitService::normalizeAiRow(is_array($item) ? $item : []);
+                    $item['subtotal'] = 0;
+                    $item['unit_warning'] = null;
+                    $item['takaran'] = !empty($item['takaran']) ? $item['takaran'] : '';
+                    $item['harga_beli'] = !empty($item['harga_beli']) ? $item['harga_beli'] : '';
+                    $item['jumlah_beli'] = !empty($item['jumlah_beli']) ? $item['jumlah_beli'] : 1;
+                    $this->bahan_baku[] = $item;
+                    $this->calculateSubtotal(count($this->bahan_baku) - 1);
+                }
+                $this->syncSelectedTier();
+                $this->updatePriceFromSelectedTier();
+
+                \Illuminate\Support\Facades\Log::info('=== [HPP AI DEBUG] BERHASIL DIMUAT KE FORM ===', [
+                    'total_bahan' => count($this->bahan_baku)
+                ]);
+
+                $this->notify('success', 'Berhasil! ' . count($this->bahan_baku) . ' bahan baku dimuat untuk ' . $this->nama_produk . ' (waktu: ' . $duration . 's)');
+            } else {
+                \Illuminate\Support\Facades\Log::warning('[HPP AI DEBUG] Data array kosong / format tidak sesuai');
+                $this->notify('error', 'Resep AI kosong. Pastikan nama produk spesifik (misal: "Kopi Susu Gula Aren").');
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('=== [HPP AI DEBUG] ERROR TERJADI ===', [
+                'pesan_error' => $e->getMessage(),
+                'file' => $e->getFile() . ':' . $e->getLine()
+            ]);
+            $this->notify('error', 'Gagal memproses AI: ' . $e->getMessage());
+        }
+    }
+
+    #[Computed]
+    public function hppCalculation()
+    {
+        $totalVariable = collect($this->bahan_baku)->sum('subtotal');
+        
+        $totalBiayaTetapBulanan = collect($this->biaya_tetap_items)->sum(function ($item) {
+            return !empty($item['nominal']) ? (float) $item['nominal'] : 0;
+        });
+
+        $targetUnits = max(1, (int) $this->target_penjualan_bulanan);
+
+        if ($this->mode_alokasi_ops === 'rincian') {
+            $biayaTetap = $totalBiayaTetapBulanan > 0 ? round($totalBiayaTetapBulanan / $targetUnits) : 0;
+        } elseif ($this->manual_alokasi_type === 'percent') {
+            $pct = is_numeric($this->manual_alokasi_persen) ? max(0, min(500, (float) $this->manual_alokasi_persen)) : 0;
+            $biayaTetap = round(($totalVariable * $pct) / 100);
+        } else {
+            $biayaTetap = !empty($this->alokasi_biaya_tetap) ? (float) $this->alokasi_biaya_tetap : 0;
+        }
+
+        $totalHpp = $totalVariable + $biayaTetap;
+        
+        $kenaikan = (float) $this->kenaikan_persen;
+        $simulatedHpp = ($totalVariable * (1 + $kenaikan / 100)) + $biayaTetap;
+
+        return [
+            'totalVariable' => $totalVariable,
+            'totalBiayaTetapBulanan' => $totalBiayaTetapBulanan,
+            'targetUnits' => $targetUnits,
+            'biayaTetap' => $biayaTetap,
+            'totalHpp' => $totalHpp,
+            'simulatedHpp' => $simulatedHpp
+        ];
+    }
+
+    #[Computed]
+    public function pricingTiers()
+    {
+        $hppData = $this->hppCalculation();
+        $baseHpp = $hppData['simulatedHpp'];
+
+        if ($baseHpp <= 0) return [];
+
+        // Tier Kompetitif: margin ~50%
+        // Tier Standar: margin ~58%
+        // Tier Premium: margin ~67%
+
+        $kompetitif = ceil(($baseHpp / 0.5) / 500) * 500;
+        $standar = ceil(($baseHpp / 0.42) / 500) * 500;
+        $premium = ceil(($baseHpp / 0.33) / 500) * 500;
+
+        return [
+            'kompetitif' => [
+                'harga' => $kompetitif,
+                'margin' => (($kompetitif - $baseHpp) / $kompetitif) * 100,
+                'profit' => $kompetitif - $baseHpp
+            ],
+            'standar' => [
+                'harga' => $standar,
+                'margin' => (($standar - $baseHpp) / $standar) * 100,
+                'profit' => $standar - $baseHpp
+            ],
+            'premium' => [
+                'harga' => $premium,
+                'margin' => (($premium - $baseHpp) / $premium) * 100,
+                'profit' => $premium - $baseHpp
+            ]
+        ];
+    }
+
+    #[Computed]
+    public function salesProjection()
+    {
+        $hppData = $this->hppCalculation();
+        $variableCost = (float) ($hppData['totalVariable'] ?? 0);
+        $kenaikan = (float) $this->kenaikan_persen;
+        $simulatedVariable = $variableCost * (1 + $kenaikan / 100);
+        
+        $opCostPerUnit = (float) ($hppData['biayaTetap'] ?? 0);
+        $unitCost = (float) ($hppData['simulatedHpp'] ?? ($simulatedVariable + $opCostPerUnit));
+        
+        $sellingPrice = (float) $this->price;
+        if ($sellingPrice <= 0) {
+            $tiers = $this->pricingTiers();
+            $sellingPrice = (float) ($tiers[$this->selected_tier]['harga'] ?? ($tiers['standar']['harga'] ?? 0));
+        }
+        $targetProfit = (float) $this->target_laba_bulanan;
+        $days = (int) $this->hari_operasional_sebulan > 0 ? (int) $this->hari_operasional_sebulan : 30;
+
+        // Margin bersih per porsi (Harga Jual - Biaya Bahan - Biaya Operasional)
+        $netMarginPerUnit = max(0, $sellingPrice - $unitCost);
+
+        if ($netMarginPerUnit > 0 && $targetProfit > 0) {
+            $totalUnitsMonth = ceil($targetProfit / $netMarginPerUnit);
+        } else {
+            $totalUnitsMonth = 0;
+        }
+
+        $targetUnitsDay = $days > 0 ? (int) ceil($totalUnitsMonth / $days) : 0;
+        $potensiOmzet = $totalUnitsMonth * $sellingPrice;
+        $totalBiayaProduksi = $totalUnitsMonth * $simulatedVariable;
+        $totalBiayaTetap = $totalUnitsMonth * $opCostPerUnit;
+        $proyeksiLabaBersih = $potensiOmzet - $totalBiayaProduksi - $totalBiayaTetap;
+
+        return [
+            'variableCost' => $simulatedVariable,
+            'opCostPerUnit' => $opCostPerUnit,
+            'unitCost' => $unitCost,
+            'sellingPrice' => $sellingPrice,
+            'unitMargin' => $netMarginPerUnit,
+            'netMarginPerUnit' => $netMarginPerUnit,
+            'targetProfit' => $targetProfit,
+            'days' => $days,
+            'targetUnitsDay' => $targetUnitsDay,
+            'totalUnitsMonth' => $totalUnitsMonth,
+            'potensiOmzet' => $potensiOmzet,
+            'totalBiayaProduksi' => $totalBiayaProduksi,
+            'totalBiayaTetap' => $totalBiayaTetap,
+            'proyeksiLabaBersih' => $proyeksiLabaBersih,
+        ];
+    }
+
+    public function saveCalculation()
+    {
+        try {
+            $this->validate([
+                'nama_produk' => 'required|string|max:255',
+                'category_id' => empty($this->selected_product_id) ? 'required|exists:categories,id' : 'nullable|exists:categories,id',
+                'bahan_baku' => 'required|array|min:1',
+                'bahan_baku.*.nama' => 'required|string',
+            ], [
+                'nama_produk.required' => 'Nama produk wajib diisi.',
+                'category_id.required' => 'Kategori menu wajib dipilih untuk produk baru.',
+                'bahan_baku.required' => 'Komponen bahan baku minimal 1 item.',
+                'bahan_baku.*.nama.required' => 'Nama bahan baku tidak boleh kosong.'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->notify('warning', $e->validator->errors()->first());
+            throw $e;
+        }
+
+        // Cek duplikasi bahan baku dalam satu resep
+        $seenIds = [];
+        $seenNames = [];
+        $duplicateNames = [];
+        foreach ($this->bahan_baku as $row) {
+            $nameNorm = strtolower(trim((string) ($row['nama'] ?? '')));
+            if ($nameNorm === '') continue;
+            $ingId = !empty($row['ingredient_id']) ? (int) $row['ingredient_id'] : null;
+
+            if (($ingId && isset($seenIds[$ingId])) || isset($seenNames[$nameNorm])) {
+                $duplicateNames[] = trim((string) $row['nama']);
+            } else {
+                if ($ingId) $seenIds[$ingId] = true;
+                $seenNames[$nameNorm] = true;
+            }
+        }
+        if (!empty($duplicateNames)) {
+            $this->notify('warning', 'Bahan baku duplikat ditemukan: ' . implode(', ', array_unique($duplicateNames)) . '. Hapus baris ganda sebelum menyimpan.');
+            return;
+        }
+
+        // Cek apakah ada baris bahan dengan satuan takaran & beli tidak cocok
+        $mismatchedNames = [];
+        foreach ($this->bahan_baku as $i => $row) {
+            if (empty(trim((string) ($row['nama'] ?? '')))) {
+                continue;
+            }
+            $eval = HppUnitService::evaluate(
+                $row['satuan_takaran'] ?? 'gram',
+                $row['satuan_beli'] ?? 'kg'
+            );
+            $this->bahan_baku[$i]['unit_warning'] = $eval['warning'];
+            if (!$eval['compatible']) {
+                $mismatchedNames[] = $row['nama'];
+            }
+        }
+        if (!empty($mismatchedNames)) {
+            $this->notify('warning', 'Satuan belum cocok pada: ' . implode(', ', $mismatchedNames) . '. Klik tombol penyesuaian satuan sebelum menyimpan.');
+            return;
+        }
+
+        $hppData = $this->hppCalculation();
+        $totalHpp = (float) $hppData['simulatedHpp'];
+        $tiers = $this->pricingTiers();
+
+        // Simpan rincian biaya operasional & estimasi porsi/bulan secara global agar sama di semua produk
+        $this->persistGlobalOverheadSettings();
+
+        // Cari produk berdasarkan ID yang dipilih atau berdasarkan Nama
+        $product = null;
+        if (!empty($this->selected_product_id)) {
+            $product = Product::find($this->selected_product_id);
+        }
+        if (!$product) {
+            $product = Product::where('name', $this->nama_produk)->first();
+        }
+
+        $isNewProduct = false;
+
+        if (!$product) {
+            // BUAT PRODUK BARU OTOMATIS
+            $isNewProduct = true;
+            $categoryId = $this->category_id ?: (Category::first()?->id ?? 1);
+            
+            // Tentukan harga jual awal jika belum diset
+            $sellingPrice = (float) $this->price;
+            if ($sellingPrice <= 0) {
+                $sellingPrice = $tiers['standar']['harga'] ?? ($totalHpp > 0 ? ceil(($totalHpp * 1.5) / 500) * 500 : 15000);
+            }
+
+            // Generate SKU unik
+            $cleanName = preg_replace('/[^A-Za-z0-9]/', '', $this->nama_produk);
+            $skuPrefix = strtoupper(substr($cleanName, 0, 3));
+            if (strlen($skuPrefix) < 3) $skuPrefix = 'CFE';
+            $sku = $skuPrefix . '-' . rand(1000, 9999);
+
+            $pricingMetadata = [
+                'mode_alokasi_ops' => $this->mode_alokasi_ops,
+                'manual_alokasi_type' => $this->manual_alokasi_type,
+                'manual_alokasi_nominal' => ($this->mode_alokasi_ops === 'manual' && $this->manual_alokasi_type === 'nominal') ? (float) $this->alokasi_biaya_tetap : '',
+                'manual_alokasi_persen' => ($this->mode_alokasi_ops === 'manual' && $this->manual_alokasi_type === 'percent') ? (float) $this->manual_alokasi_persen : '',
+                'selected_tier' => $this->selected_tier,
+                'kenaikan_persen' => $this->kenaikan_persen,
+                'target_penjualan_bulanan' => $this->target_penjualan_bulanan,
+            ];
+
+            $product = Product::create([
+                'name' => $this->nama_produk,
+                'category_id' => $categoryId,
+                'sku' => $sku,
+                'harga_beli' => $totalHpp,
+                'operational_cost' => (float) ($hppData['biayaTetap'] ?? 0),
+                'ai_pricing_data' => $pricingMetadata,
+                'price' => $sellingPrice,
+                'description' => null,
+            ]);
+        } else {
+            // UPDATE PRODUK YANG SUDAH ADA
+            $pricingMetadata = [
+                'mode_alokasi_ops' => $this->mode_alokasi_ops,
+                'manual_alokasi_type' => $this->manual_alokasi_type,
+                'manual_alokasi_nominal' => ($this->mode_alokasi_ops === 'manual' && $this->manual_alokasi_type === 'nominal') ? (float) $this->alokasi_biaya_tetap : '',
+                'manual_alokasi_persen' => ($this->mode_alokasi_ops === 'manual' && $this->manual_alokasi_type === 'percent') ? (float) $this->manual_alokasi_persen : '',
+                'selected_tier' => $this->selected_tier,
+                'kenaikan_persen' => $this->kenaikan_persen,
+                'target_penjualan_bulanan' => $this->target_penjualan_bulanan,
+            ];
+
+            $updateData = [
+                'name' => $this->nama_produk,
+                'harga_beli' => $totalHpp,
+                'operational_cost' => (float) ($hppData['biayaTetap'] ?? 0),
+                'ai_pricing_data' => $pricingMetadata,
+            ];
+            
+            if (!empty($this->category_id)) {
+                $updateData['category_id'] = $this->category_id;
+            }
+            if ((float) $this->price > 0) {
+                $updateData['price'] = (float) $this->price;
+            }
+
+            $product->update($updateData);
+        }
+
+        // Simpan komponen resep bahan baku & otomatis tautkan ke Master Bahan Baku
+        \App\Models\ProductIngredient::where('product_id', $product->id)->delete();
+        $ingredientService = app(IngredientService::class);
+        
+        foreach ($this->bahan_baku as $bahan) {
+            if (empty(trim((string) ($bahan['nama'] ?? '')))) continue;
+
+            $linkedId = !empty($bahan['ingredient_id']) ? (int) $bahan['ingredient_id'] : null;
+            if (!$linkedId) {
+                $master = $ingredientService->findOrCreateFromRecipeRow($bahan);
+                $linkedId = $master->id;
+            }
+            
+            \App\Models\ProductIngredient::create([
+                'product_id' => $product->id,
+                'ingredient_id' => $linkedId,
+                'name' => trim($bahan['nama']),
+                'amount' => (float) ($bahan['takaran'] ?? 0),
+                'unit' => $bahan['satuan_takaran'] ?? 'gram',
+                'buy_price' => (float) ($bahan['harga_beli'] ?? 0),
+                'buy_amount' => (float) ($bahan['jumlah_beli'] ?? 1),
+                'buy_unit' => $bahan['satuan_beli'] ?? 'kg',
+                'subtotal' => (float) ($bahan['subtotal'] ?? 0),
+            ]);
+        }
+
+        if ($isNewProduct) {
+            $this->notify('success', 'Menu baru "' . $product->name . '" berhasil ditambahkan ke database dengan HPP Rp ' . number_format($totalHpp, 0, ',', '.') . ' dan Harga Jual Rp ' . number_format($product->price, 0, ',', '.') . '!');
+        } else {
+            $this->notify('success', 'Resep dan HPP untuk "' . $product->name . '" berhasil diperbarui!');
+        }
+
+        $this->toggleCalculator();
+    }
+
+    public function updatedSortBy($value)
+    {
+        $allowed = ['name_asc', 'name_desc', 'latest', 'margin_asc', 'margin_desc', 'hpp_desc'];
+        if (!in_array($value, $allowed, true)) {
+            $this->sortBy = 'name_asc';
+        }
+        session(['hpp_sort_by' => $this->sortBy]);
+        $this->resetPage();
+    }
+
+    public function updatingSearch() { $this->resetPage(); }
+    public function updatingCategoryFilter() { $this->resetPage(); }
+
+    public function render()
+    {
+        $allProducts = Product::select('id', 'name', 'harga_beli', 'price', 'category_id')
+            ->orderBy('name', 'asc')
+            ->get();
+        $totalMenuCount = $allProducts->count();
+        
+        $totalMarginPercent = 0;
+        $totalFoodCostPercent = 0;
+        $lowMarginCount = 0;
+        $totalProfitSum = 0;
+
+        foreach ($allProducts as $p) {
+            $hpp = (float) $p->harga_beli;
+            $jual = (float) $p->price;
+            $profit = max(0, $jual - $hpp);
+            $margin = $jual > 0 ? ($profit / $jual) * 100 : 0;
+            $foodCost = $jual > 0 ? ($hpp / $jual) * 100 : 0;
+
+            $totalMarginPercent += $margin;
+            $totalFoodCostPercent += $foodCost;
+            $totalProfitSum += $profit;
+
+            if ($margin < 35 && $jual > 0) {
+                $lowMarginCount++;
+            }
+        }
+
+        $avgMargin = $totalMenuCount > 0 ? ($totalMarginPercent / $totalMenuCount) : 0;
+        $avgFoodCost = $totalMenuCount > 0 ? ($totalFoodCostPercent / $totalMenuCount) : 0;
+        $avgProfitPerItem = $totalMenuCount > 0 ? ($totalProfitSum / $totalMenuCount) : 0;
+
+        $products = null;
+        if (!$this->showCalculator) {
+            $query = Product::query()->with('category');
+            if ($this->search) {
+                $query->where(function ($q) {
+                    $q->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('sku', $this->search);
+                });
+            }
+            if ($this->categoryFilter) {
+                $query->where('category_id', $this->categoryFilter);
+            }
+            match ($this->sortBy) {
+                'name_desc' => $query->orderBy('name', 'desc'),
+                'latest' => $query->orderByDesc('updated_at')->orderByDesc('id'),
+                'margin_asc' => $query->orderByRaw('CASE WHEN price > 0 THEN ((price - harga_beli) / price) ELSE -1 END ASC')->orderBy('name', 'asc'),
+                'margin_desc' => $query->orderByRaw('CASE WHEN price > 0 THEN ((price - harga_beli) / price) ELSE -1 END DESC')->orderBy('name', 'asc'),
+                'hpp_desc' => $query->orderByDesc('harga_beli')->orderBy('name', 'asc'),
+                default => $query->orderBy('name', 'asc'),
+            };
+            $products = $query->paginate(12);
+        }
+
+        $categories = Category::select('id', 'name')->orderBy('name', 'asc')->get();
+        $masterIngredients = $this->showCalculator
+            ? Ingredient::where('is_active', true)
+                ->select('id', 'name', 'category', 'unit', 'buy_unit', 'buy_price', 'buy_amount', 'stock')
+                ->orderBy('name', 'asc')
+                ->get()
+            : collect();
+
+        return view('livewire.hpp.hpp-index', [
+            'products' => $products,
+            'allProducts' => $allProducts,
+            'categories' => $categories,
+            'masterIngredients' => $masterIngredients,
+            'totalMenuCount' => $totalMenuCount,
+            'avgMargin' => $avgMargin,
+            'avgFoodCost' => $avgFoodCost,
+            'lowMarginCount' => $lowMarginCount,
+            'avgProfitPerItem' => $avgProfitPerItem
+        ]);
+    }
+}

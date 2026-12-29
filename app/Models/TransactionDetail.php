@@ -3,43 +3,43 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TransactionDetail extends Model
 {
     use BelongsToTenant;
+    use HasFactory;
 
     protected $fillable = [
         'tenant_id',
         'transaction_id',
         'product_id',
-        'product_name',
-        'qty',
-        'unit_price',
-        'cost_price',
+        'quantity',
+        'price',
+        'subtotal',
+        'harga_beli',
         'profit',
-        'addons_json',
         'notes',
+        'addons'
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'unit_price' => 'decimal:2',
-            'cost_price' => 'decimal:2',
-            'profit' => 'decimal:2',
-            'addons_json' => 'array',
-        ];
-    }
+    protected $casts = [
+        'addons' => 'array',
+        'price' => 'decimal:2',
+        'subtotal' => 'decimal:2',
+        'harga_beli' => 'decimal:2',
+        'profit' => 'decimal:2',
+    ];
 
-    public function transaction(): BelongsTo
+    public function transaction()
     {
         return $this->belongsTo(Transaction::class);
     }
 
-    public function product(): BelongsTo
+    public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 }

@@ -3,39 +3,51 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Addon extends Model
 {
     use BelongsToTenant;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'tenant_id',
-        'ingredient_id',
-        'ingredient_qty',
         'name',
         'price',
+        'harga_beli',
+        'ingredient_id',
+        'ingredient_amount',
+        'ingredient_unit',
         'is_active',
     ];
 
-    protected function casts(): array
+    protected $casts = [
+        'price' => 'decimal:2',
+        'harga_beli' => 'decimal:2',
+        'ingredient_amount' => 'decimal:3',
+        'is_active' => 'boolean',
+    ];
+
+    public function scopeActive($query)
     {
-        return [
-            'ingredient_qty' => 'decimal:3',
-            'price' => 'decimal:2',
-            'is_active' => 'boolean',
-        ];
+        return $query->where('is_active', true);
     }
 
-    public function ingredient(): BelongsTo
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'addon_category')->withTimestamps();
+    }
+
+    public function products()
+    {
+        return $this->belongsToMany(Product::class, 'addon_product')->withTimestamps();
+    }
+
+    public function ingredient()
     {
         return $this->belongsTo(Ingredient::class);
-    }
-
-    public function products(): BelongsToMany
-    {
-        return $this->belongsToMany(Product::class, 'addon_product');
     }
 }

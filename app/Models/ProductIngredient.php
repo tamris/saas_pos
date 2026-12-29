@@ -3,34 +3,32 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductIngredient extends Model
 {
     use BelongsToTenant;
-
     protected $fillable = [
         'tenant_id',
         'product_id',
         'ingredient_id',
-        'qty',
+        'name',
+        'amount',
+        'unit',
+        'buy_price',
+        'buy_amount',
+        'buy_unit',
+        'subtotal',
     ];
 
-    protected function casts(): array
+    public function product()
     {
-        return [
-            'qty' => 'decimal:3',
-        ];
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
-    public function product(): BelongsTo
+    public function ingredient()
     {
-        return $this->belongsTo(Product::class);
-    }
-
-    public function ingredient(): BelongsTo
-    {
-        return $this->belongsTo(Ingredient::class);
+        return $this->belongsTo(Ingredient::class)->withTrashed();
     }
 }

@@ -3,42 +3,42 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockMutation extends Model
 {
     use BelongsToTenant;
+    use HasFactory;
 
     protected $fillable = [
         'tenant_id',
         'ingredient_id',
-        'user_id',
         'type',
-        'qty',
+        'amount',
         'stock_before',
         'stock_after',
-        'reference_type',
-        'reference_id',
+        'cost',
+        'reference',
         'notes',
+        'user_id',
     ];
 
-    protected function casts(): array
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'stock_before' => 'decimal:2',
+        'stock_after' => 'decimal:2',
+        'cost' => 'decimal:2',
+    ];
+
+    public function ingredient()
     {
-        return [
-            'qty' => 'decimal:3',
-            'stock_before' => 'decimal:3',
-            'stock_after' => 'decimal:3',
-        ];
+        return $this->belongsTo(Ingredient::class)->withTrashed();
     }
 
-    public function ingredient(): BelongsTo
+    public function user()
     {
-        return $this->belongsTo(Ingredient::class);
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 }
