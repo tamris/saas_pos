@@ -4,10 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Tak Kasirin POS — SaaS POS & Operasional Coffee Shop')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
-<body class="bg-stone-50 text-stone-900 antialiased">
+<body class="bg-[#F7F7F5] text-stone-900 antialiased font-sans">
     @yield('content')
     {{ $slot ?? '' }}
+    @livewireScripts
 </body>
 </html>
