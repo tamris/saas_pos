@@ -16,27 +16,27 @@ Dokumen ini memandu proses porting fitur dari codebase single-tenant (`noli_coff
 ## 2. Checklist Urutan Porting
 
 ### Tahap 1: Pondasi SaaS (Baru)
-- [ ] Install Laravel 12 + Livewire 3 + Tailwind CSS + Sanctum.
-- [ ] Buat migrasi & model `Plan`, `Tenant`, `Subscription`.
-- [ ] Buat `TenantContext`, `TenantScope`, dan trait `BelongsToTenant`.
-- [ ] Buat middleware `IdentifyTenantFromAuth`, `IdentifyTenantFromSlug`, `EnsureTenantActive`.
-- [ ] Buat **Landing Page SaaS** (`/`).
-- [ ] Buat **Super Admin Panel** (`/admin`) + `ProvisionNewTenantAction`.
+- [x] Install Laravel 12 + Livewire 3 + Tailwind CSS + Sanctum.
+- [x] Buat migrasi & model `Plan`, `Tenant`, `Subscription`.
+- [x] Buat `TenantContext`, `TenantScope`, dan trait `BelongsToTenant`.
+- [x] Buat middleware `IdentifyTenantFromAuth`, `IdentifyTenantFromSlug`, `EnsureTenantActive`.
+- [x] Buat **Landing Page SaaS** (`/`).
+- [x] Buat **Super Admin Panel** (`/admin`) + `ProvisionNewTenantAction`.
 
 ### Tahap 2: Core POS & Shift (Porting)
-- [ ] Porting `Setting`, `Category`, `Product`, `Addon`, `addon_product`.
-- [ ] Porting `CashierShift`, `ExpenseCategory`, `CashMovement`.
-- [ ] Porting `Transaction`, `TransactionDetail`, layar POS Livewire, dan cetak struk/tiket station.
+- [x] Porting `Setting`, `Category`, `Product`, `Addon`, `addon_product`.
+- [x] Porting `CashierShift`, `ExpenseCategory`, `CashMovement`.
+- [x] Porting `Transaction`, `TransactionDetail`, layar POS Livewire, dan cetak struk/tiket station.
 
 ### Tahap 3: Inventory, Resep & HPP (Porting)
-- [ ] Porting `Ingredient`, `ProductIngredient`, `IngredientRecipe`, `StockMutation`.
-- [ ] Pastikan pengurangan stok & kalkulasi HPP dibungkus dalam Service class (`InventoryService`, `HppService`) yang ter-scope per `tenant_id`.
+- [x] Porting `Ingredient`, `ProductIngredient`, `IngredientRecipe`, `StockMutation`.
+- [x] Pastikan pengurangan stok & kalkulasi HPP dibungkus dalam Service class (`InventoryService`, `HppService`) yang ter-scope per `tenant_id`.
 
 ### Tahap 4: Self-Order, Loyalti & Integrasi (Porting)
-- [ ] Porting halaman Self-Order dengan route `/order/{tenant:slug}`.
-- [ ] Refactor Midtrans Service agar membaca `midtrans_server_key` & `midtrans_client_key` dari `settings` tenant (terenkripsi).
-- [ ] Refactor Telegram Service agar membaca `telegram_bot_token` & `chat_id` dari `settings` tenant.
-- [ ] Porting `Customer` & `CustomerPointHistory`.
+- [x] Porting halaman Self-Order dengan route `/order/{tenant:slug}`.
+- [x] Refactor Midtrans Service agar membaca `midtrans_server_key` & `midtrans_client_key` dari `settings` tenant (terenkripsi).
+- [x] Refactor Telegram Service agar membaca `telegram_bot_token` & `chat_id` dari `settings` tenant.
+- [x] Porting `Customer` & `CustomerPointHistory`.
 
 ---
 
