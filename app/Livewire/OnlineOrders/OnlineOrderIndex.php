@@ -31,7 +31,7 @@ class OnlineOrderIndex extends Component
 
     public function mount()
     {
-        if (auth()->check() && auth()->user()->role === 'admin') {
+        if (auth()->check() && in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             return redirect()->route('dashboard');
         }
 

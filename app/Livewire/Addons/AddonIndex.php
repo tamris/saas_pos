@@ -159,7 +159,7 @@ class AddonIndex extends Component
 
     public function openModal()
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses dibatasi. Hanya Administrator yang dapat mengelola add-on.');
             return;
         }
@@ -193,7 +193,7 @@ class AddonIndex extends Component
 
     public function store()
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak.');
             return;
         }
@@ -223,7 +223,7 @@ class AddonIndex extends Component
 
     public function edit($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak.');
             return;
         }
@@ -248,7 +248,7 @@ class AddonIndex extends Component
 
     public function update()
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak.');
             return;
         }
@@ -275,7 +275,7 @@ class AddonIndex extends Component
 
     public function delete($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak.');
             return;
         }
@@ -289,7 +289,7 @@ class AddonIndex extends Component
 
     public function restore($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak.');
             return;
         }
@@ -303,7 +303,7 @@ class AddonIndex extends Component
 
     public function forceDelete($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak.');
             return;
         }

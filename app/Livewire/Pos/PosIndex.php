@@ -147,7 +147,7 @@ class PosIndex extends Component
     public function checkNewOnlineOrders()
     {
         // Online orders are handled only by cashiers
-        if (auth()->check() && auth()->user()->role === 'admin') {
+        if (auth()->check() && in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             return;
         }
 

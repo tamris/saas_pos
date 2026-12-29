@@ -250,7 +250,7 @@ class ShiftIndex extends Component
 
     public function openDetailModal($shiftId)
     {
-        $isAdmin = auth()->user()->role === 'admin';
+        $isAdmin = in_array(auth()->user()?->role, ['admin', 'owner'], true);
         $shift = CashierShift::with(['user', 'transactions.details.product'])->find($shiftId);
 
         if ($shift && ($isAdmin || $shift->user_id === auth()->id())) {
@@ -267,7 +267,7 @@ class ShiftIndex extends Component
 
     public function render()
     {
-        $isAdmin = auth()->user()->role === 'admin';
+        $isAdmin = in_array(auth()->user()?->role, ['admin', 'owner'], true);
 
         if (!$isAdmin) {
             $this->checkActiveShift();

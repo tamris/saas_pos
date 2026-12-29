@@ -155,7 +155,7 @@ class ProductIndex extends Component
 
     public function openModal()
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses dibatasi. Hanya Administrator yang dapat menambah menu baru.');
             return;
         }
@@ -192,7 +192,7 @@ class ProductIndex extends Component
 
     public function save()
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses ditolak. Hanya Administrator yang dapat menyimpan perubahan menu.');
             return;
         }
@@ -265,7 +265,7 @@ class ProductIndex extends Component
 
     public function edit($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses dibatasi. Hanya Administrator yang dapat mengedit data menu.');
             return;
         }
@@ -289,7 +289,7 @@ class ProductIndex extends Component
 
     public function delete($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses dibatasi. Hanya Administrator yang dapat menghapus menu.');
             return;
         }
@@ -311,7 +311,7 @@ class ProductIndex extends Component
 
     public function restore($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses dibatasi. Hanya Administrator yang dapat memulihkan menu.');
             return;
         }
@@ -325,7 +325,7 @@ class ProductIndex extends Component
 
     public function forceDelete($id)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()?->role, ['admin', 'owner'], true)) {
             session()->flash('error', 'Akses dibatasi. Hanya Administrator yang dapat menghapus menu permanen.');
             return;
         }
