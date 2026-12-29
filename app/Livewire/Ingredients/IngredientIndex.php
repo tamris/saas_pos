@@ -991,7 +991,7 @@ class IngredientIndex extends Component
 
             $sessionUserIds = $recentOpnameSessions->pluck('user_id')->filter()->unique()->all();
             $sessionUsers = !empty($sessionUserIds)
-                ? \App\Models\User::withTrashed()->whereIn('id', $sessionUserIds)->pluck('name', 'id')
+                ? \App\Models\User::withTrashed()->where('tenant_id', current_tenant_id())->whereIn('id', $sessionUserIds)->pluck('name', 'id')
                 : collect();
         }
 

@@ -217,9 +217,12 @@ class Dashboard extends Component
             ->take(5)
             ->get();
 
-        // Top 5 Produk Terlaris pada periode terpilih
+        // Top 5 Produk Terlaris pada periode terpilih (strictly scoped per tenant)
+        $tenantId = current_tenant_id();
         $topSoldRows = DB::table('transaction_details')
             ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+            ->where('transactions.tenant_id', $tenantId)
+            ->where('transaction_details.tenant_id', $tenantId)
             ->where('transactions.status', 'completed')
             ->where(function ($q) {
                 $q->where('transactions.order_source', '!=', 'self_order')

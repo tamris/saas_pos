@@ -73,7 +73,7 @@ class UserIndex extends Component
     {
         do {
             $pin = str_pad((string) mt_rand(100000, 999999), 6, '0', STR_PAD_LEFT);
-        } while (User::where('pin', $pin)->exists());
+        } while ($this->tenantUsers()->where('pin', $pin)->exists());
 
         return $pin;
     }
