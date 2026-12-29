@@ -1,127 +1,317 @@
 @extends('layouts.marketing')
 
-@section('title', 'Tak Kasirin POS — POS & Operasional Khusus Coffee Shop')
+@section('title', 'Tak Kasirin POS — Sistem POS, Resep & HPP Khusus Coffee Shop')
 
 @section('content')
 <div class="min-h-screen flex flex-col">
-    <!-- Navbar -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="{{ route('landing') }}" class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center">TK</span>
-                <span class="font-bold text-lg tracking-tight text-stone-900">Tak Kasirin POS</span>
+
+    {{-- Minimalist Top Navigation --}}
+    <header class="sticky top-0 z-40 bg-[#F7F7F5]/85 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <a href="{{ route('landing') }}" class="flex items-center gap-2.5 group">
+                <span class="w-8 h-8 rounded-lg bg-[#102F15] text-[#D8CBB7] font-bold text-xs tracking-tight flex items-center justify-center">TK</span>
+                <span class="font-bold text-[15px] tracking-tight text-[#141A18]">Tak Kasirin</span>
             </a>
-            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600">
-                <a href="#fitur" class="hover:text-stone-900">Fitur</a>
-                <a href="#harga" class="hover:text-stone-900">Harga</a>
+
+            <nav class="hidden md:flex items-center gap-8 text-[13px] font-medium text-stone-500">
+                <a href="#fitur" class="hover:text-[#141A18] transition-colors">Fitur</a>
+                <a href="#cara-kerja" class="hover:text-[#141A18] transition-colors">Cara Kerja</a>
+                <a href="#harga" class="hover:text-[#141A18] transition-colors">Harga</a>
             </nav>
-            <div class="flex items-center gap-3 text-sm font-medium">
+
+            <div class="flex items-center gap-3 text-[13px] font-semibold">
                 @auth
-                    <a href="{{ auth()->user()->isSuperAdmin() ? route('admin.dashboard') : route('app.dashboard') }}"
-                       class="px-4 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition">
+                    <a href="{{ auth()->user()->isSuperAdmin() ? route('admin.dashboard') : route('dashboard') }}"
+                       class="px-4 py-2 rounded-lg bg-[#102F15] text-white hover:bg-[#194320] transition-colors">
                         Buka Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="px-3 py-2 text-stone-700 hover:text-stone-900">Masuk</a>
-                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition">
-                        Coba Gratis 14 Hari
+                    <a href="{{ route('login') }}" class="px-3 py-2 text-stone-600 hover:text-[#141A18] transition-colors">
+                        Masuk
+                    </a>
+                    <a href="{{ route('register') }}"
+                       class="px-4 py-2 rounded-lg bg-[#102F15] text-white hover:bg-[#194320] transition-colors">
+                        Coba Gratis
                     </a>
                 @endauth
             </div>
         </div>
     </header>
 
-    <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-b from-amber-50/70 to-stone-50 py-20 sm:py-28">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-6">
-                Teruji di Operasional Coffee Shop Harian
-            </span>
-            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-stone-900 leading-tight">
-                POS &amp; Operasional Khusus Coffee Shop.<br>
-                <span class="text-amber-600">Dari Kasir, HPP Resep, sampai Self-Order QRIS.</span>
-            </h1>
-            <p class="mt-6 text-lg text-stone-600 max-w-2xl mx-auto">
-                Bukan sekadar mesin kasir. Kontrol shift &amp; arus kas, potong stok bahan baku otomatis per resep,
-                terima pesanan mandiri via QRIS, dan pantau omzet realtime langsung dari Telegram owner.
-            </p>
-            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="{{ route('register') }}"
-                   class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-amber-600 text-white font-semibold hover:bg-amber-700 shadow-sm transition">
-                    Mulai Trial Gratis 14 Hari
-                </a>
-                <a href="#harga"
-                   class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white text-stone-800 font-semibold border border-stone-300 hover:bg-stone-100 transition">
-                    Lihat Paket Harga
-                </a>
+    {{-- Asymmetric Editorial Hero --}}
+    <section class="pt-16 pb-20 sm:pt-24 sm:pb-28">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {{-- Left Copy --}}
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-stone-300/80 bg-white text-[11px] font-semibold tracking-wide text-stone-600 uppercase">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    Teruji di Operasional Coffee Shop Harian
+                </div>
+
+                <h1 class="text-4xl sm:text-[52px] font-extrabold tracking-[-0.03em] text-[#141A18] leading-[1.08]">
+                    Kasir cepat, resep akurat, margin
+                    <span class="font-serif-editorial italic font-normal text-[#102F15] text-[46px] sm:text-[60px]">terkontrol.</span>
+                </h1>
+
+                <p class="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-lg">
+                    Kebanyakan POS cuma mencatat omzet, lalu membiarkan owner menebak-nebak profit.
+                    <strong class="font-semibold text-[#141A18]">Tak Kasirin</strong> menghubungkan setiap gelas terjual langsung ke takaran bahan baku, HPP otomatis, kontrol shift, hingga laporan Telegram owner.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                    <a href="{{ route('register') }}"
+                       class="px-6 py-3.5 rounded-xl bg-[#102F15] hover:bg-[#194320] text-white text-sm font-semibold text-center transition-colors inline-flex items-center justify-center gap-2">
+                        <span>Mulai Trial 14 Hari</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                    </a>
+                    <a href="#harga"
+                       class="px-6 py-3.5 rounded-xl bg-white hover:bg-stone-100 text-[#141A18] text-sm font-semibold border border-stone-200/90 text-center transition-colors">
+                        Lihat Paket Harga
+                    </a>
+                </div>
+
+                <p class="text-xs text-stone-500 pt-1">
+                    Tanpa kartu kredit &middot; Setup kurang dari 5 menit &middot; Data terisolasi per kafe
+                </p>
             </div>
-        </div>
-    </section>
 
-    <!-- Fitur Unggulan -->
-    <section id="fitur" class="py-20 bg-white border-t border-stone-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto">
-                <h2 class="text-3xl font-bold text-stone-900">Dirancang Khusus untuk Alur Kerja Coffee Shop</h2>
-                <p class="mt-3 text-stone-600">Semua fitur penting yang biasanya hanya ada di paket mahal, kini dalam satu platform ringan.</p>
-            </div>
-
-            <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @php
-                    $features = [
-                        ['Kasir Cepat & Shift Terkontrol', 'Buka/tutup shift, catat kas masuk & keluar, hitung selisih laci otomatis, dan cetak tiket dapur/bar terpisah.'],
-                        ['Resep, Prep Recipe & HPP Otomatis', 'Hubungkan menu & add-on ke bahan baku (gr/ml/pcs). HPP dan margin profit terhitung akurat di setiap transaksi.'],
-                        ['Self-Order & QRIS / Midtrans', 'Pelanggan scan QR di meja, pesan sendiri, dan bayar langsung pakai Midtrans/QRIS milik kafe Anda sendiri.'],
-                        ['Laporan Realtime Telegram Owner', 'Pantau ringkasan omzet, profit, dan notifikasi shift tutup langsung dari Telegram tanpa harus stand-by di kafe.'],
-                        ['Membership & Poin Loyalti', 'Simpan data pelanggan tetap, berikan poin otomatis per transaksi, dan tingkatkan repeat order.'],
-                        ['Multi-Tenant Aman & Terisolasi', 'Data transaksi, resep, dan credential Midtrans/Telegram tiap kafe terenkripsi dan terisolasi penuh.'],
-                    ];
-                @endphp
-
-                @foreach ($features as [$title, $desc])
-                    <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
-                        <h3 class="font-semibold text-lg text-stone-900">{{ $title }}</h3>
-                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">{{ $desc }}</p>
+            {{-- Right Live Product Preview (Real Craft, Zero Stock Illustrations) --}}
+            <div class="lg:col-span-6">
+                <div class="bg-[#121716] text-white rounded-2xl p-5 sm:p-6 border border-stone-800 shadow-2xl space-y-4">
+                    {{-- Window Bar --}}
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                            <span class="ml-2 text-[11px] font-mono text-stone-400">app / hpp-margin</span>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
+                            Live Sync
+                        </span>
                     </div>
-                @endforeach
+
+                    {{-- HPP Card Preview --}}
+                    <div class="bg-[#18201E] rounded-xl p-4 border border-white/10 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-[11px] text-[#D8CBB7] font-medium">Kalkulasi HPP Otomatis</div>
+                                <div class="text-base font-bold text-white mt-0.5">Kopi Susu Gula Aren</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] text-stone-400">Harga Jual</div>
+                                <div class="text-base font-bold tabular-nums text-white">Rp 24.000</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+                            <div class="flex justify-between text-stone-300">
+                                <span>Espresso House Blend (18 gr)</span>
+                                <span class="tabular-nums text-stone-400">Rp 3.960</span>
+                            </div>
+                            <div class="flex justify-between text-stone-300">
+                                <span>Fresh Milk (150 ml)</span>
+                                <span class="tabular-nums text-stone-400">Rp 3.300</span>
+                            </div>
+                            <div class="flex justify-between text-stone-300">
+                                <span>Cup + Lid + Straw (1 pcs)</span>
+                                <span class="tabular-nums text-stone-400">Rp 1.150</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-dashed border-white/15 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] text-stone-400 block">Total HPP</span>
+                                <span class="text-sm font-bold tabular-nums text-[#D8CBB7]">Rp 8.410</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[11px] text-stone-400 block">Profit Bersih / Cup</span>
+                                <span class="text-sm font-bold tabular-nums text-emerald-400">Rp 15.590 (65%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Bottom Two Mini Status Cards --}}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-[#18201E] rounded-xl p-3.5 border border-white/10">
+                            <div class="text-[10px] uppercase tracking-wider text-stone-400">Shift Kasir #01</div>
+                            <div class="mt-1 text-sm font-bold tabular-nums text-white">Rp 3.480.000</div>
+                            <div class="mt-0.5 text-[11px] text-emerald-400">Selisih laci: Rp 0</div>
+                        </div>
+                        <div class="bg-[#18201E] rounded-xl p-3.5 border border-white/10">
+                            <div class="text-[10px] uppercase tracking-wider text-stone-400">Telegram Owner</div>
+                            <div class="mt-1 text-xs font-medium text-stone-200 leading-snug">&ldquo;Shift pagi tutup. Omzet +18% vs kemarin.&rdquo;</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Pricing -->
-    <section id="harga" class="py-20 bg-stone-50 border-t border-stone-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto">
-                <h2 class="text-3xl font-bold text-stone-900">Paket Harga Transparan</h2>
-                <p class="mt-3 text-stone-600">Mulai gratis 14 hari tanpa kartu kredit. Upgrade kapan saja sesuai pertumbuhan kafe Anda.</p>
+    {{-- Bento Grid Features --}}
+    <section id="fitur" class="py-20 bg-white border-t border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="max-w-xl">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#102F15]">Dirancang dari Lantai Bar</p>
+                <h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18] leading-tight">
+                    Semua yang dibutuhkan coffee shop,
+                    <span class="font-serif-editorial italic font-normal text-[#102F15]">tanpa fitur pajangan.</span>
+                </h2>
             </div>
 
-            <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
-                @foreach ($plans as $plan)
-                    <div class="p-8 rounded-2xl bg-white border {{ $plan->slug === 'pro' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-stone-200' }} flex flex-col">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xl font-bold text-stone-900">{{ $plan->name }}</h3>
-                            @if ($plan->slug === 'pro')
-                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Populer</span>
-                            @endif
-                        </div>
-                        <div class="mt-4">
-                            <span class="text-3xl font-extrabold text-stone-900">Rp {{ number_format((float) $plan->price_monthly, 0, ',', '.') }}</span>
-                            <span class="text-sm text-stone-500">/bulan</span>
-                        </div>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-5">
+                {{-- Bento 1 (Wide) --}}
+                <div class="md:col-span-7 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono text-stone-500">01 / INVENTORY &amp; HPP</span>
+                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Stok Bahan Baku Terpotong Otomatis per Gelas</h3>
+                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+                            Atur resep menu, <em>prep recipe</em> (sirup/base racikan sendiri), hingga add-on espresso shot.
+                            Setiap kali kasir menekan bayar, gramasi biji kopi dan mililiter susu langsung berkurang dengan riwayat mutasi yang jelas.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-200/80 flex flex-wrap gap-2 text-xs font-medium text-stone-700">
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Resep per Menu</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Prep Recipe</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Overhead HPP %</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Mutasi Stok</span>
+                    </div>
+                </div>
 
-                        <ul class="mt-6 space-y-3 text-sm text-stone-600 flex-1">
-                            <li>Maksimal {{ $plan->max_users }} user / kasir</li>
-                            <li>{{ $plan->max_products ? "Maksimal {$plan->max_products} menu" : 'Menu unlimited' }}</li>
-                            <li>{{ $plan->hasFeature('inventory_hpp') ? '✅' : '—' }} Bahan Baku, Resep &amp; HPP</li>
-                            <li>{{ $plan->hasFeature('self_order') ? '✅' : '—' }} Self-Order &amp; QRIS Midtrans</li>
-                            <li>{{ $plan->hasFeature('loyalty') ? '✅' : '—' }} Membership &amp; Poin Loyalti</li>
-                            <li>{{ $plan->hasFeature('telegram') ? '✅' : '—' }} Notifikasi Telegram Owner</li>
-                        </ul>
+                {{-- Bento 2 (Narrow Dark Pine) --}}
+                <div class="md:col-span-5 p-7 rounded-2xl bg-[#102F15] text-white flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono text-[#D8CBB7]">02 / KONTROL KASIR</span>
+                        <h3 class="mt-2 text-xl font-bold">Shift Kasir &amp; Arus Kas Anti-Selisih</h3>
+                        <p class="mt-2 text-sm text-stone-300 leading-relaxed">
+                            Catat modal awal, pengeluaran operasional (beli es batu/susu), hingga hitung uang aktual di laci saat tutup shift.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
+                        <span class="text-stone-300">Cetak Struk Thermal &amp; Tiket Bar</span>
+                        <span class="font-semibold text-[#D8CBB7]">58mm / 80mm</span>
+                    </div>
+                </div>
+
+                {{-- Bento 3 (Narrow) --}}
+                <div class="md:col-span-5 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono text-stone-500">03 / SELF-ORDER QRIS</span>
+                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Pesan dari Meja, Dana Langsung ke Kafe Anda</h3>
+                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+                            Pelanggan scan QR di meja dan bayar pakai Midtrans/QRIS milik kafe Anda sendiri (credential terenkripsi per tenant, tanpa potongan perantara).
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-200/80 text-xs font-mono text-stone-500">
+                        /order/nama-kafe-anda
+                    </div>
+                </div>
+
+                {{-- Bento 4 (Wide) --}}
+                <div class="md:col-span-7 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono text-stone-500">04 / OWNER MONITORING &amp; LOYALTI</span>
+                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Pantau dari Telegram, Jaga Pelanggan Tetap Kembali</h3>
+                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+                            Tidak perlu nongkrong di kafe seharian. Terima laporan omzet &amp; tutup shift langsung di Telegram pribadi owner,
+                            sambil kumpulkan poin loyalti pelanggan otomatis setiap transaksi.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-200/80 flex flex-wrap gap-2 text-xs font-medium text-stone-700">
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Bot Telegram Owner</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Poin Membership</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Export Laporan Excel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 3-Step Workflow Strip --}}
+    <section id="cara-kerja" class="py-16 bg-[#F7F7F5] border-t border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="space-y-2">
+                    <span class="font-mono text-xs text-stone-400">LANGKAH 01</span>
+                    <h3 class="font-bold text-base text-[#141A18]">Daftar &amp; Aktifkan Kafe</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed">Buat akun owner dalam 30 detik. Ruang kerja kafe Anda langsung terisolasi dan aktif trial 14 hari.</p>
+                </div>
+                <div class="space-y-2">
+                    <span class="font-mono text-xs text-stone-400">LANGKAH 02</span>
+                    <h3 class="font-bold text-base text-[#141A18]">Masukkan Menu &amp; Resep</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed">Input daftar menu, bahan baku, dan tambah akun kasir/barista sesuai kebutuhan shift Anda.</p>
+                </div>
+                <div class="space-y-2">
+                    <span class="font-mono text-xs text-stone-400">LANGKAH 03</span>
+                    <h3 class="font-bold text-base text-[#141A18]">Mulai Transaksi &amp; Pantau Profit</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed">Kasir langsung berjualan dari tablet/laptop, stok terpotong otomatis, owner pantau profit real-time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Pricing Section --}}
+    <section id="harga" class="py-20 bg-white border-t border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#102F15]">Harga Transparan</p>
+                    <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18]">
+                        Mulai gratis, bayar saat
+                        <span class="font-serif-editorial italic font-normal text-[#102F15]">kafe bertumbuh.</span>
+                    </h2>
+                </div>
+                <p class="text-sm text-stone-500 max-w-sm">
+                    Tanpa biaya tersembunyi atau potongan komisi per transaksi.
+                </p>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                @foreach ($plans as $plan)
+                    @php $isPro = $plan->slug === 'pro'; @endphp
+                    <div class="p-7 rounded-2xl flex flex-col justify-between border transition-all {{ $isPro ? 'bg-[#102F15] text-white border-[#102F15] shadow-xl' : 'bg-[#F7F7F5] text-[#141A18] border-stone-200/90' }}">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold">{{ $plan->name }}</h3>
+                                @if ($isPro)
+                                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#D8CBB7] text-[#0D1A0F]">Paling Dipilih</span>
+                                @endif
+                            </div>
+
+                            <div class="mt-5 flex items-baseline gap-1">
+                                <span class="text-3xl font-extrabold tracking-tight tabular-nums">Rp {{ number_format((float) $plan->price_monthly, 0, ',', '.') }}</span>
+                                <span class="text-xs {{ $isPro ? 'text-stone-300' : 'text-stone-500' }}">/bulan</span>
+                            </div>
+
+                            @php
+                                $planFeatures = [
+                                    ["Maksimal {$plan->max_users} akun user / kasir", true],
+                                    [$plan->max_products ? "Maksimal {$plan->max_products} menu aktif" : 'Menu aktif unlimited', true],
+                                    ['POS Kasir, Shift & Arus Kas', true],
+                                    ['Bahan Baku, Resep & HPP Otomatis', $plan->hasFeature('inventory_hpp')],
+                                    ['Self-Order & QRIS Midtrans', $plan->hasFeature('self_order')],
+                                    ['Membership & Poin Loyalti', $plan->hasFeature('loyalty')],
+                                    ['Notifikasi Telegram Owner', $plan->hasFeature('telegram')],
+                                ];
+                            @endphp
+
+                            <ul class="mt-6 space-y-3 text-sm">
+                                @foreach ($planFeatures as [$label, $included])
+                                    <li class="flex items-center gap-2.5 {{ $included ? '' : ($isPro ? 'text-white/35 line-through' : 'text-stone-400 line-through') }}">
+                                        @if ($included)
+                                            <svg class="w-4 h-4 shrink-0 {{ $isPro ? 'text-[#D8CBB7]' : 'text-[#102F15]' }}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                                        @else
+                                            <svg class="w-4 h-4 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                                        @endif
+                                        <span>{{ $label }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
 
                         <a href="{{ route('register', ['plan' => $plan->id]) }}"
-                           class="mt-8 block text-center px-4 py-2.5 rounded-xl font-semibold transition {{ $plan->slug === 'pro' ? 'bg-amber-600 text-white hover:bg-amber-700' : 'bg-stone-900 text-white hover:bg-stone-800' }}">
-                            Pilih {{ $plan->name }}
+                           class="mt-8 block text-center py-3 px-4 rounded-xl text-sm font-semibold transition-colors {{ $isPro ? 'bg-[#D8CBB7] hover:bg-white text-[#0D1A0F]' : 'bg-[#141A18] hover:bg-[#102F15] text-white' }}">
+                            Mulai dengan {{ $plan->name }}
                         </a>
                     </div>
                 @endforeach
@@ -129,12 +319,35 @@
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="mt-auto py-8 bg-stone-900 text-stone-400 text-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span>&copy; {{ date('Y') }} Tak Kasirin POS. All rights reserved.</span>
-            <span>Dibangun khusus untuk operasional Coffee Shop &amp; F&amp;B Indonesia.</span>
+    {{-- Minimalist Final CTA --}}
+    <section class="py-20 bg-[#F7F7F5] border-t border-stone-200/80">
+        <div class="max-w-4xl mx-auto px-5 sm:px-8 text-center">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18]">
+                Siap rapikan operasional coffee shop Anda
+                <span class="font-serif-editorial italic font-normal text-[#102F15]">hari ini?</span>
+            </h2>
+            <p class="mt-4 text-sm sm:text-base text-stone-600 max-w-xl mx-auto">
+                Coba langsung semua fitur POS, resep, HPP, dan self-order selama 14 hari gratis.
+            </p>
+            <div class="mt-8 flex justify-center">
+                <a href="{{ route('register') }}"
+                   class="px-7 py-3.5 rounded-xl bg-[#102F15] hover:bg-[#194320] text-white text-sm font-semibold transition-colors">
+                    Buat Akun Kafe Gratis
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- Clean Footer --}}
+    <footer class="mt-auto py-8 bg-white border-t border-stone-200/80 text-xs text-stone-500">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded bg-[#102F15] text-[#D8CBB7] font-bold text-[10px] flex items-center justify-center">TK</span>
+                <span class="font-semibold text-[#141A18]">Tak Kasirin POS</span>
+            </div>
+            <span>&copy; {{ date('Y') }} Tak Kasirin. Dibangun khusus untuk Coffee Shop &amp; F&amp;B Indonesia.</span>
         </div>
     </footer>
+
 </div>
 @endsection
