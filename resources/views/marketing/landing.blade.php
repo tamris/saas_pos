@@ -209,21 +209,41 @@
                     </button>
                 </div>
 
-                {{-- Right: Real Tablet App Mockup Display --}}
+                {{-- Right: Real Tablet App Mockup Display (Zero-Jump Crossfade Stage) --}}
                 <div class="lg:col-span-8">
-                    <div class="relative rounded-2xl bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-4 sm:p-6 border border-white/10">
-                        <img x-show="activeTab === 'order'" x-transition.opacity.duration.200ms
-                             src="{{ asset('images/showcase/pos-order.png') }}"
-                             alt="Tampilan Layar Kasir Tablet Tak Kasirin POS"
-                             class="w-full h-auto rounded-xl shadow-2xl">
-                        <img x-show="activeTab === 'success'" x-cloak x-transition.opacity.duration.200ms
-                             src="{{ asset('images/showcase/pos-success.png') }}"
-                             alt="Tampilan Pembayaran Berhasil & Cetak Struk Dapur"
-                             class="w-full h-auto rounded-xl shadow-2xl">
-                        <img x-show="activeTab === 'history'" x-cloak x-transition.opacity.duration.200ms
-                             src="{{ asset('images/showcase/pos-history.png') }}"
-                             alt="Tampilan Riwayat Transaksi Hari Ini di Tablet Kasir"
-                             class="w-full h-auto rounded-xl shadow-2xl">
+                    <div class="rounded-2xl bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-4 sm:p-6 border border-white/10">
+                        <div class="relative w-full aspect-[4/3] overflow-hidden rounded-xl">
+                            <img x-show="activeTab === 'order'"
+                                 x-transition:enter="transition ease-out duration-300"
+                                 x-transition:enter-start="opacity-0 scale-[0.99]"
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 x-transition:leave="transition ease-in duration-200"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-[0.99]"
+                                 src="{{ asset('images/showcase/pos-order.png') }}"
+                                 alt="Tampilan Layar Kasir Tablet Tak Kasirin POS"
+                                 class="absolute inset-0 w-full h-full object-contain">
+                            <img x-show="activeTab === 'success'" x-cloak
+                                 x-transition:enter="transition ease-out duration-300"
+                                 x-transition:enter-start="opacity-0 scale-[0.99]"
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 x-transition:leave="transition ease-in duration-200"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-[0.99]"
+                                 src="{{ asset('images/showcase/pos-success.png') }}"
+                                 alt="Tampilan Pembayaran Berhasil & Cetak Struk Dapur"
+                                 class="absolute inset-0 w-full h-full object-contain">
+                            <img x-show="activeTab === 'history'" x-cloak
+                                 x-transition:enter="transition ease-out duration-300"
+                                 x-transition:enter-start="opacity-0 scale-[0.99]"
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 x-transition:leave="transition ease-in duration-200"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-[0.99]"
+                                 src="{{ asset('images/showcase/pos-history.png') }}"
+                                 alt="Tampilan Riwayat Transaksi Hari Ini di Tablet Kasir"
+                                 class="absolute inset-0 w-full h-full object-contain">
+                        </div>
                     </div>
                 </div>
             </div>
