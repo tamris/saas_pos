@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', 'Tak Kasirin POS — Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
+@section('title', 'Tak Kasirin — Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
 
 @section('content')
 <div class="min-h-screen flex flex-col">
@@ -9,7 +9,7 @@
     <header class="sticky top-0 z-40 bg-[#F7F7F5]/85 backdrop-blur-md border-b border-stone-200/80">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
             <a href="{{ route('landing') }}" class="flex items-center gap-2.5 group">
-                <span class="w-8 h-8 rounded-lg bg-[#102F15] text-[#D8CBB7] font-bold text-xs tracking-tight flex items-center justify-center">TK</span>
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-8 h-8 rounded-lg object-cover">
                 <span class="font-bold text-[15px] tracking-tight text-[#141A18]">Tak Kasirin</span>
             </a>
 
@@ -221,7 +221,7 @@
                                  x-transition:leave-start="opacity-100 scale-100"
                                  x-transition:leave-end="opacity-0 scale-[0.99]"
                                  src="{{ asset('images/showcase/pos-order.png') }}"
-                                 alt="Tampilan Layar Kasir Tablet Tak Kasirin POS"
+                                 alt="Tampilan Layar Kasir Tablet Tak Kasirin"
                                  class="absolute inset-0 w-full h-full object-contain">
                             <img x-show="activeTab === 'success'" x-cloak
                                  x-transition:enter="transition ease-out duration-300"
@@ -361,7 +361,7 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#102F15]">Harga Transparan</p>
                     <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18]">
                         Mulai gratis, bayar saat
-                        <span class="font-serif-editorial italic font-normal text-[#102F15]">kafe bertumbuh.</span>
+                        <span class="font-serif-editorial italic font-normal text-[#102F15]">usaha bertumbuh.</span>
                     </h2>
                 </div>
 
@@ -497,8 +497,8 @@
     <footer class="mt-auto py-8 bg-white border-t border-stone-200/80 text-xs text-stone-500">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-md bg-[#102F15] text-[#D8CBB7] font-bold text-[10px] flex items-center justify-center">TK</span>
-                <span class="font-semibold text-[#141A18]">Tak Kasirin POS</span>
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-6 h-6 rounded-md object-cover">
+                <span class="font-semibold text-[#141A18]">Tak Kasirin</span>
             </div>
             <p class="leading-relaxed">&copy; {{ date('Y') }} Tak Kasirin. Dibangun khusus untuk Coffee Shop &amp; F&amp;B Indonesia.</p>
         </div>

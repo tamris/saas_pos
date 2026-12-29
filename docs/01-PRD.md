@@ -1,5 +1,5 @@
 # 01 — Product Requirements Document (PRD)
-**Nama Produk**: Tak Kasirin POS  
+**Nama Produk**: Tak Kasirin  
 **Kategori**: B2B SaaS — POS & Operasional Khusus Coffee Shop / F&B  
 **Versi Dokumen**: 1.0  
 
@@ -8,7 +8,7 @@
 ## 1. Visi & Latar Belakang
 Banyak coffee shop skala kecil hingga menengah kesulitan mengontrol margin (HPP) dan stok bahan baku karena aplikasi POS murah hanya mencatat penjualan, sementara aplikasi POS besar terlalu mahal atau rumit.
 
-**Tak Kasirin POS** hadir sebagai SaaS POS yang sudah teruji di operasional coffee shop nyata — menggabungkan **kasir cepat**, **kontrol shift & arus kas**, **resep & HPP otomatis**, **self-order QRIS**, dan **laporan Telegram owner** dalam satu platform.
+**Tak Kasirin** hadir sebagai SaaS POS yang sudah teruji di operasional coffee shop nyata — menggabungkan **kasir cepat**, **kontrol shift & arus kas**, **resep & HPP otomatis**, **self-order QRIS**, dan **laporan Telegram owner** dalam satu platform.
 
 ---
 

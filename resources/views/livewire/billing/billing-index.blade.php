@@ -78,7 +78,7 @@
                             <div class="bg-white/10 rounded-xl p-4 space-y-1">
                                 <div class="text-[#D8CBB7] font-semibold uppercase tracking-wider text-[10px]">Rekening Tujuan Transfer</div>
                                 <div class="text-base font-bold">BCA &middot; 1234 5678 90</div>
-                                <div class="text-stone-300">a.n. Tak Kasirin POS</div>
+                                <div class="text-stone-300">a.n. Tak Kasirin</div>
                             </div>
                             <div class="flex flex-col justify-between gap-3">
                                 <p class="text-stone-300 leading-relaxed">

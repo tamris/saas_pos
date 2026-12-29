@@ -13,7 +13,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Super Admin' }} — Tak Kasirin POS</title>
+    <title>{{ $title ?? 'Super Admin' }} — Tak Kasirin</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,9 +117,7 @@
            :class="{ 'mobile-open': mobileSidebarOpen }">
         <div class="sidebar-brand flex items-center justify-between h-14 px-4 border-b border-stone-200/80 dark:border-white/10 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-[#102F15] dark:bg-[#D8CBB7] text-[#D8CBB7] dark:text-[#0D1A0F] font-bold text-xs flex items-center justify-center shrink-0">
-                    TK
-                </div>
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-8 h-8 rounded-lg object-cover shrink-0">
                 <div class="sidebar-brand-text min-w-0">
                     <span class="text-sm font-semibold text-stone-900 dark:text-stone-100 block leading-tight truncate">Tak Kasirin</span>
                     <span class="text-[10px] text-stone-500 dark:text-stone-400 font-medium block leading-tight mt-0.5">Super Admin</span>

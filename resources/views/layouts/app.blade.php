@@ -6,7 +6,7 @@
     if (($_COOKIE['cemara_sidebar_collapsed'] ?? null) === '1') {
         $htmlClasses[] = 'sidebar-collapsed';
     }
-    $shopName = current_tenant()?->setting?->shop_name ?? current_tenant()?->name ?? 'Tak Kasirin POS';
+    $shopName = current_tenant()?->setting?->shop_name ?? current_tenant()?->name ?? 'Tak Kasirin';
 @endphp
 <!DOCTYPE html>
 <html lang="id"@if(!empty($htmlClasses)) class="{{ implode(' ', $htmlClasses) }}"@endif>

@@ -23,7 +23,7 @@ class SaasFoundationTest extends TestCase
         $response = $this->get(route('landing'));
 
         $response->assertOk();
-        $response->assertSee('Tak Kasirin POS');
+        $response->assertSee('Tak Kasirin');
         $response->assertSee('Starter');
         $response->assertSee('Pro');
         $response->assertSee('Enterprise');

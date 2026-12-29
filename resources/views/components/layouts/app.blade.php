@@ -13,8 +13,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? (\App\Models\Setting::first()?->shop_name ?? 'POS Cafe') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('favicon-noli.png') }}?v=3">
+    <title>{{ $title ?? (\App\Models\Setting::first()?->shop_name ?? 'Tak Kasirin') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}?v=1">
 
     {{-- Google Fonts: Inter --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

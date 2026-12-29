@@ -1,6 +1,6 @@
 # AGENTS.md — Panduan Wajib untuk AI Agent
 
-File ini adalah **sumber kebenaran utama (single source of truth)** untuk semua AI coding agent yang bekerja di repository **Tak Kasirin POS**.
+File ini adalah **sumber kebenaran utama (single source of truth)** untuk semua AI coding agent yang bekerja di repository **Tak Kasirin**.
 
 ## 1. Wajib Baca Sebelum Menulis Kode
 Sebelum membuat fitur, migrasi, atau refactor, selalu rujuk dokumen berikut:

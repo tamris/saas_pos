@@ -1,6 +1,6 @@
-# Tak Kasirin POS
+# Tak Kasirin
 
-**Tak Kasirin POS** adalah platform **SaaS Point of Sale (POS) & Operasional Khusus Coffee Shop / F&B** berbasis **Laravel 12 + Livewire 3 + Tailwind CSS** dengan arsitektur **Single-Database Multi-Tenant**.
+**Tak Kasirin** adalah platform **SaaS Point of Sale (POS) & Operasional Khusus Coffee Shop / F&B** berbasis **Laravel 12 + Livewire 3 + Tailwind CSS** dengan arsitektur **Single-Database Multi-Tenant**.
 
 Dibangun dari sistem operasional yang sudah teruji berjalan harian di coffee shop, mencakup kasir & shift, resep & HPP otomatis, stok bahan baku, self-order QRIS/Midtrans, loyalti pelanggan, hingga laporan realtime Telegram.
 

@@ -1,5 +1,5 @@
 # 03 — Database Design (Multi-Tenant)
-**Tak Kasirin POS** — Skema Database Relasional (MySQL 8 / MariaDB)
+**Tak Kasirin** — Skema Database Relasional (MySQL 8 / MariaDB)
 
 ---
 

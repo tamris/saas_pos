@@ -59,6 +59,25 @@
                             {{-- TAB 1: TOKO & STRUK --}}
                             <div x-show="activeTab === 'store'" class="space-y-7">
 
+                            {{-- KODE OUTLET UNTUK APPS KASIR --}}
+                            @if(current_tenant())
+                            <div x-data="{ copied: false, code: @js(current_tenant()->slug) }"
+                                 class="p-3.5 rounded-xl bg-[#EBF2EC]/70 dark:bg-white/[0.04] border border-[#102F15]/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-[#102F15] dark:text-[#D8CBB7]">Kode Outlet (Login Apps Kasir)</div>
+                                    <div class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Masukkan kode ini di layar awal Aplikasi Tablet Kasir sebelum login PIN.</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <code class="px-3 py-1.5 rounded-lg bg-white dark:bg-[#1B2220] border border-stone-200 dark:border-white/10 font-mono text-xs font-bold text-[#102F15] dark:text-[#D8CBB7]" x-text="code"></code>
+                                    <button type="button"
+                                            @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                                            class="px-3 py-1.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:text-[#0D1A0F] text-white text-xs font-semibold transition cursor-pointer">
+                                        <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
+                                    </button>
+                                </div>
+                            </div>
+                            @endif
+
                             {{-- SECTION 1: LOGO STRUK --}}
                             <section class="space-y-4">
                                 <div class="flex items-center justify-between gap-4">

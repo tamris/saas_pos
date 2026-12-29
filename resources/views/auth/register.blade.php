@@ -1,14 +1,14 @@
 @extends('layouts.marketing')
 
-@section('title', 'Daftar Kafe Baru — Tak Kasirin POS')
+@section('title', 'Daftar Kafe Baru — Tak Kasirin')
 
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-4 py-12 bg-[#F7F7F5]">
     <div class="w-full max-w-lg bg-white rounded-2xl border border-stone-200/90 shadow-sm p-8">
         <div class="text-center mb-7">
             <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5 font-bold text-lg text-[#141A18]">
-                <span class="w-8 h-8 rounded-lg bg-[#102F15] text-[#D8CBB7] flex items-center justify-center text-xs font-bold">TK</span>
-                Tak Kasirin POS
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-8 h-8 rounded-lg object-cover">
+                Tak Kasirin
             </a>
             <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-[#141A18]">
                 Daftarkan Coffee Shop <span class="font-serif-editorial italic font-normal text-[#102F15]">Anda.</span>

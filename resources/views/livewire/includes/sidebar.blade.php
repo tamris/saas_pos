@@ -1,12 +1,25 @@
 @php
     $tenant = current_tenant();
     $setting = $tenant?->setting;
-    $currentShopName = $setting?->shop_name ?? $tenant?->name ?? 'Tak Kasirin POS';
+    $currentShopName = $setting?->shop_name ?? $tenant?->name ?? 'Tak Kasirin';
     $logoPath = !empty($setting?->shop_logo) ? asset('storage/' . $setting->shop_logo) : null;
     $initials = strtoupper(mb_substr($currentShopName, 0, 2));
     $role = auth()->user()->role;
     $isOwner = $role === 'owner';
     $isManagerOrOwner = in_array($role, ['owner', 'manager'], true);
+
+    $currentPath = trim(request()->path(), '/');
+    if (str_starts_with($currentPath, 'livewire')) {
+        $referer = request()->header('Referer') ?? '';
+        $currentPath = trim(parse_url($referer, PHP_URL_PATH) ?? '', '/');
+    }
+
+    $isNav = function (string $routeName, string $pathSegment) use ($currentPath): bool {
+        if (request()->routeIs($routeName)) {
+            return true;
+        }
+        return $currentPath === $pathSegment || str_starts_with($currentPath, $pathSegment . '/');
+    };
 
     $linkBase = 'sidebar-link group flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors duration-150';
     $linkActive = 'bg-[#102F15] text-white dark:bg-[#D8CBB7] dark:text-[#0D1A0F] font-medium shadow-2xs';
@@ -74,7 +87,7 @@
                 @if($isManagerOrOwner)
                 <a href="{{ route('dashboard') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Dashboard')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('dashboard', 'app.dashboard') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ ($isNav('dashboard', 'app/dashboard') || $currentPath === 'app') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                     <span class="sidebar-label truncate">Dashboard</span>
                 </a>
@@ -83,7 +96,7 @@
                 @if(!in_array($role, ['owner', 'kitchen'], true))
                 <a href="{{ route('pos.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Kasir (POS)')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('pos.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('pos.index', 'app/pos') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                     <span class="sidebar-label truncate">Kasir (POS)</span>
                 </a>
@@ -91,7 +104,7 @@
 
                 <a href="{{ route('transactions.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Transaksi')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('transactions.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('transactions.index', 'app/transactions') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                     <span class="sidebar-label truncate">Transaksi</span>
                 </a>
@@ -104,14 +117,14 @@
 
                 <a href="{{ route('products.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Menu Produk')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('products.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('products.index', 'app/products') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
                     <span class="sidebar-label truncate">Menu Produk</span>
                 </a>
 
                 <a href="{{ route('categories.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Kategori')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('categories.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('categories.index', 'app/categories') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
                     <span class="sidebar-label truncate">Kategori</span>
                 </a>
@@ -120,7 +133,7 @@
 
                 <a href="{{ route('addons.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Add-ons & Topping')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('addons.index') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
+                    class="{{ $linkBase }} {{ $isNav('addons.index', 'app/addons') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                     <span class="sidebar-label truncate flex-1">Add-ons &amp; Topping</span>
                     @if(! $hasHppFeature)
@@ -130,7 +143,7 @@
 
                 <a href="{{ route('ingredients.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Bahan Baku')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('ingredients.index') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
+                    class="{{ $linkBase }} {{ $isNav('ingredients.index', 'app/ingredients') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"></path></svg>
                     <span class="sidebar-label truncate flex-1">Bahan Baku</span>
                     @if(! $hasHppFeature)
@@ -140,7 +153,7 @@
 
                 <a href="{{ route('hpp.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'HPP & Margin')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('hpp.index') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
+                    class="{{ $linkBase }} {{ $isNav('hpp.index', 'app/hpp') ? $linkActive : $linkIdle }} {{ ! $hasHppFeature ? 'opacity-70' : '' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                     <span class="sidebar-label truncate flex-1">HPP &amp; Margin</span>
                     @if(! $hasHppFeature)
@@ -155,35 +168,35 @@
 
                 <a href="{{ route('analytics.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Analisis Bisnis')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('analytics.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('analytics.index', 'app/analytics') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"></path></svg>
                     <span class="sidebar-label truncate">Analisis Bisnis</span>
                 </a>
 
                 <a href="{{ route('reports.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Ringkasan Penjualan')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('reports.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('reports.index', 'app/reports') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     <span class="sidebar-label truncate">Ringkasan Penjualan</span>
                 </a>
 
                 <a href="{{ route('stock-management.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Penjualan Menu')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('stock-management.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('stock-management.index', 'app/stock-management') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     <span class="sidebar-label truncate">Penjualan Menu</span>
                 </a>
 
                 <a href="{{ route('shifts.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Shift Kasir')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('shifts.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('shifts.index', 'app/shifts') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span class="sidebar-label truncate">Shift Kasir</span>
                 </a>
 
                 <a href="{{ route('cash-flow.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Arus Kas')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('cash-flow.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('cash-flow.index', 'app/cash-flow') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     <span class="sidebar-label truncate">Arus Kas</span>
                 </a>
@@ -197,21 +210,21 @@
                 @if($isOwner)
                 <a href="{{ route('users.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Pengguna')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('users.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('users.index', 'app/users') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                     <span class="sidebar-label truncate">Pengguna</span>
                 </a>
 
                 <a href="{{ route('settings.index') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Pengaturan Toko')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('settings.index') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('settings.index', 'app/settings') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     <span class="sidebar-label truncate">Pengaturan Toko</span>
                 </a>
 
                 <a href="{{ route('app.billing') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Langganan & Tagihan')" @mouseleave="hideTip()"
-                    class="{{ $linkBase }} {{ request()->routeIs('app.billing') ? $linkActive : $linkIdle }}">
+                    class="{{ $linkBase }} {{ $isNav('app.billing', 'app/billing') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                     <span class="sidebar-label truncate">Langganan &amp; Tagihan</span>
                 </a>

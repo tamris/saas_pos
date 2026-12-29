@@ -1,5 +1,5 @@
 # 02 — Technical Architecture
-**Tak Kasirin POS** — Laravel 12 + Livewire 3 + Single-Database Multi-Tenant
+**Tak Kasirin** — Laravel 12 + Livewire 3 + Single-Database Multi-Tenant
 
 ---
 

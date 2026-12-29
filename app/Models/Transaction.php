@@ -179,7 +179,11 @@ class Transaction extends Model
 
         static::creating(function ($transaction) {
             if (!$transaction->invoice_number) {
-                $prefix = 'NC-' . date('ymd') . '-';
+                $tenant = $transaction->tenant_id
+                    ? Tenant::find($transaction->tenant_id)
+                    : current_tenant();
+                $brandPrefix = $tenant ? $tenant->invoicePrefix() : 'TK';
+                $prefix = $brandPrefix . '-' . date('ymd') . '-';
                 $latestTransaction = static::where('invoice_number', 'like', $prefix . '%')
                     ->orderByRaw('LENGTH(invoice_number) DESC')
                     ->orderBy('invoice_number', 'desc')
