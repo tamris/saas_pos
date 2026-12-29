@@ -93,7 +93,7 @@ class UserIndex extends Component
 
     public function openPinModal($id)
     {
-        $user = User::withTrashed()->findOrFail($id);
+        $user = $this->tenantUsers()->withTrashed()->findOrFail($id);
         $this->pinUserId = $user->id;
         $this->pinUserName = $user->name;
         $this->newPin = $user->pin ?? '';
@@ -120,7 +120,7 @@ class UserIndex extends Component
             'newPin.unique' => 'PIN ini sudah digunakan oleh pengguna lain. Silakan pilih kombinasi 6 digit berbeda.',
         ]);
 
-        $user = User::withTrashed()->findOrFail($this->pinUserId);
+        $user = $this->tenantUsers()->withTrashed()->findOrFail($this->pinUserId);
         $user->update(['pin' => $this->newPin]);
 
         session()->flash('success', "PIN login apps untuk '{$user->name}' berhasil diubah menjadi {$this->newPin}.");
@@ -134,12 +134,12 @@ class UserIndex extends Component
             return;
         }
 
-        $user = User::find($id);
+        $user = $this->tenantUsers()->find($id);
         if (!$user) return;
 
-        // Cek jika akun ini adalah satu-satunya admin aktif
-        if ($user->role === 'admin' && $user->is_active && User::where('role', 'admin')->where('is_active', true)->count() <= 1) {
-            session()->flash('error', 'Sistem membutuhkan minimal 1 Administrator aktif agar akses tidak terkunci!');
+        // Cek jika akun ini adalah satu-satunya owner/admin aktif di tenant ini
+        if (in_array($user->role, ['owner', 'admin'], true) && $user->is_active && $this->tenantUsers()->whereIn('role', ['owner', 'admin'])->where('is_active', true)->count() <= 1) {
+            session()->flash('error', 'Sistem membutuhkan minimal 1 Owner/Administrator aktif agar akses tidak terkunci!');
             return;
         }
 
@@ -152,12 +152,14 @@ class UserIndex extends Component
 
     public function store()
     {
+        $tenantId = current_tenant_id();
+
         $this->validate([
             'name' => 'required|min:2',
             'email' => ['required', 'email', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'password' => 'required|min:6',
-            'pin' => ['required', 'digits:6', Rule::unique('users', 'pin')->whereNull('deleted_at')],
-            'role' => 'required|in:admin,kasir,editor',
+            'pin' => ['required', 'digits:6', Rule::unique('users', 'pin')->where('tenant_id', $tenantId)->whereNull('deleted_at')],
+            'role' => 'required|in:owner,manager,cashier,kitchen,admin,kasir,editor',
             'is_active' => 'boolean',
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
@@ -174,6 +176,7 @@ class UserIndex extends Component
         ]);
 
         User::create([
+            'tenant_id' => $tenantId,
             'name' => $this->name,
             'email' => $this->email,
             'password' => Hash::make($this->password),
@@ -188,7 +191,7 @@ class UserIndex extends Component
 
     public function edit($id)
     {
-        $user = User::withTrashed()->findOrFail($id);
+        $user = $this->tenantUsers()->withTrashed()->findOrFail($id);
         $this->userId = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
@@ -202,11 +205,13 @@ class UserIndex extends Component
 
     public function update()
     {
+        $tenantId = current_tenant_id();
+
         $this->validate([
             'name' => 'required|min:2',
             'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($this->userId)->whereNull('deleted_at')],
-            'pin' => ['required', 'digits:6', Rule::unique('users', 'pin')->ignore($this->userId)->whereNull('deleted_at')],
-            'role' => 'required|in:admin,kasir,editor',
+            'pin' => ['required', 'digits:6', Rule::unique('users', 'pin')->where('tenant_id', $tenantId)->ignore($this->userId)->whereNull('deleted_at')],
+            'role' => 'required|in:owner,manager,cashier,kitchen,admin,kasir,editor',
             'is_active' => 'boolean',
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
@@ -219,12 +224,12 @@ class UserIndex extends Component
             'role.required' => 'Jabatan wajib dipilih.',
         ]);
 
-        $user = User::withTrashed()->findOrFail($this->userId);
+        $user = $this->tenantUsers()->withTrashed()->findOrFail($this->userId);
 
         // Jika mengubah akun diri sendiri
         if ($user->id == auth()->id()) {
-            if ($this->role !== 'admin') {
-                session()->flash('error', 'Anda tidak dapat mengubah role akun Anda sendiri menjadi non-admin!');
+            if (!in_array($this->role, ['owner', 'admin'], true)) {
+                session()->flash('error', 'Anda tidak dapat mengubah role akun Anda sendiri menjadi non-owner!');
                 return;
             }
             if (!$this->is_active) {
@@ -263,12 +268,12 @@ class UserIndex extends Component
             return;
         }
 
-        $user = User::find($id);
+        $user = $this->tenantUsers()->find($id);
         if (!$user) return;
 
-        // Cek jika akun ini adalah satu-satunya admin
-        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
-            session()->flash('error', 'Tidak dapat menghapus satu-satunya Administrator!');
+        // Cek jika akun ini adalah satu-satunya owner/admin di tenant ini
+        if (in_array($user->role, ['owner', 'admin'], true) && $this->tenantUsers()->whereIn('role', ['owner', 'admin'])->count() <= 1) {
+            session()->flash('error', 'Tidak dapat menghapus satu-satunya Owner/Administrator!');
             return;
         }
 
@@ -287,14 +292,14 @@ class UserIndex extends Component
 
     public function restore($id)
     {
-        $user = User::onlyTrashed()->findOrFail($id);
+        $user = $this->tenantUsers()->onlyTrashed()->findOrFail($id);
         $user->restore();
         session()->flash('success', "Akun '{$user->name}' berhasil dipulihkan dari arsip.");
     }
 
     public function forceDelete($id)
     {
-        $user = User::onlyTrashed()->findOrFail($id);
+        $user = $this->tenantUsers()->onlyTrashed()->findOrFail($id);
 
         if ($user->transactions()->exists() || $user->cashierShifts()->exists()) {
             session()->flash('error', "Akun '{$user->name}' tidak dapat dihapus permanen karena memiliki riwayat transaksi / shift kasir.");
@@ -305,23 +310,30 @@ class UserIndex extends Component
         session()->flash('success', "Akun '{$user->name}' berhasil dihapus permanen.");
     }
 
+    private function tenantUsers()
+    {
+        return User::query()
+            ->where('tenant_id', current_tenant_id())
+            ->where('role', '!=', 'super_admin');
+    }
+
     public function render()
     {
-        // Counter badge untuk tab
-        $countAll = User::count();
-        $countActive = User::where('is_active', true)->count();
-        $countInactive = User::where('is_active', false)->count();
-        $countTrashed = User::onlyTrashed()->count();
+        // Counter badge untuk tab (strictly scoped to current tenant)
+        $countAll = $this->tenantUsers()->count();
+        $countActive = $this->tenantUsers()->where('is_active', true)->count();
+        $countInactive = $this->tenantUsers()->where('is_active', false)->count();
+        $countTrashed = $this->tenantUsers()->onlyTrashed()->count();
 
         // Query berdasarkan filter status
         if ($this->statusFilter === 'trashed') {
-            $query = User::onlyTrashed();
+            $query = $this->tenantUsers()->onlyTrashed();
         } elseif ($this->statusFilter === 'active') {
-            $query = User::where('is_active', true);
+            $query = $this->tenantUsers()->where('is_active', true);
         } elseif ($this->statusFilter === 'inactive') {
-            $query = User::where('is_active', false);
+            $query = $this->tenantUsers()->where('is_active', false);
         } else {
-            $query = User::query();
+            $query = $this->tenantUsers();
         }
 
         if (!empty(trim($this->search))) {

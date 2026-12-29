@@ -317,7 +317,9 @@ class ShiftIndex extends Component
             ->orderBy('start_time', 'desc')
             ->paginate(10);
 
-        $cashiers = User::orderByRaw("CASE WHEN role = 'admin' THEN 1 ELSE 2 END")
+        $cashiers = User::query()
+            ->where('tenant_id', current_tenant_id())
+            ->orderByRaw("CASE WHEN role IN ('owner', 'admin') THEN 1 ELSE 2 END")
             ->orderBy('name', 'asc')
             ->get();
 
