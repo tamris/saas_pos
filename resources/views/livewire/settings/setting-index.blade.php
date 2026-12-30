@@ -59,21 +59,112 @@
                             {{-- TAB 1: TOKO & STRUK --}}
                             <div x-show="activeTab === 'store'" class="space-y-7">
 
-                            {{-- KODE OUTLET UNTUK APPS KASIR --}}
+                            {{-- APLIKASI KASIR ANDROID & KODE OUTLET --}}
                             @if(current_tenant())
-                            <div x-data="{ copied: false, code: @js(current_tenant()->slug) }"
-                                 class="p-3.5 rounded-xl bg-[#EBF2EC]/70 dark:bg-white/[0.04] border border-[#102F15]/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div>
-                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-[#102F15] dark:text-[#D8CBB7]">Kode Outlet (Login Apps Kasir)</div>
-                                    <div class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Masukkan kode ini di layar awal Aplikasi Tablet Kasir sebelum login PIN.</div>
+                            @php
+                                $latestApk = \App\Models\AppRelease::latestActive('android');
+                                $apkDownloadUrl = rtrim((string) config('app.url'), '/') . '/download/pos-apk';
+                            @endphp
+                            <div x-data="{ copied: false, showQrModal: false, code: @js(current_tenant()->slug) }"
+                                 class="rounded-2xl bg-[#EBF2EC]/60 dark:bg-white/[0.03] border border-[#102F15]/15 dark:border-white/10 overflow-hidden">
+                                {{-- Top Row: Kode Outlet --}}
+                                <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#102F15] dark:text-[#D8CBB7]">Kode Outlet (Login Apps Kasir)</div>
+                                        <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Masukkan kode ini di layar awal Aplikasi Tablet Kasir sebelum login PIN.</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <code class="px-3.5 py-2 rounded-lg bg-white dark:bg-[#1B2220] border border-stone-200 dark:border-white/10 font-mono text-xs font-bold text-[#102F15] dark:text-[#D8CBB7] tracking-wide" x-text="code"></code>
+                                        <button type="button"
+                                                @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                                                class="px-3.5 py-2 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white dark:text-[#0D1A0F] text-white text-xs font-semibold transition cursor-pointer">
+                                            <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <code class="px-3 py-1.5 rounded-lg bg-white dark:bg-[#1B2220] border border-stone-200 dark:border-white/10 font-mono text-xs font-bold text-[#102F15] dark:text-[#D8CBB7]" x-text="code"></code>
-                                    <button type="button"
-                                            @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
-                                            class="px-3 py-1.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:text-[#0D1A0F] text-white text-xs font-semibold transition cursor-pointer">
-                                        <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
-                                    </button>
+
+                                {{-- Bottom Row: Download APK & Scannable QR --}}
+                                <div class="px-5 py-4 border-t border-[#102F15]/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+                                    @if($latestApk && $latestApk->hasDownloadSource())
+                                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                                            <button type="button"
+                                                    @click="showQrModal = true"
+                                                    title="Klik untuk memperbesar QR Code"
+                                                    class="group relative p-2 rounded-xl bg-white border border-stone-200/90 shadow-xs hover:border-[#102F15]/40 transition shrink-0 cursor-pointer">
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data={{ urlencode($apkDownloadUrl) }}"
+                                                     alt="QR Download APK Kasir"
+                                                     class="w-28 h-28 rounded-lg"
+                                                     loading="lazy">
+                                                <span class="absolute inset-x-2 bottom-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[10px] font-medium text-center opacity-0 group-hover:opacity-100 transition">
+                                                    Perbesar QR
+                                                </span>
+                                            </button>
+
+                                            <div class="flex-1 min-w-0 space-y-2.5">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="text-sm font-semibold text-stone-900 dark:text-white">Download Aplikasi Kasir (Android)</span>
+                                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#102F15]/10 dark:bg-[#D8CBB7]/15 text-[#102F15] dark:text-[#D8CBB7]">
+                                                        v{{ $latestApk->version }}@if($latestApk->formattedFileSize()) · {{ $latestApk->formattedFileSize() }}@endif
+                                                    </span>
+                                                </div>
+                                                <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-xl">
+                                                    Scan QR di samping pakai kamera tablet kasir, atau klik tombol di bawah. Izinkan <strong class="text-stone-800 dark:text-stone-200">Install dari sumber tidak dikenal</strong>, lalu masukkan Kode Outlet &amp; PIN kasir.
+                                                </p>
+                                                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                                    <a href="{{ $apkDownloadUrl }}"
+                                                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white text-white dark:text-[#0D1A0F] text-xs font-semibold transition">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                                        Download APK v{{ $latestApk->version }}
+                                                    </a>
+                                                    <button type="button"
+                                                            @click="showQrModal = true"
+                                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-stone-50 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 text-xs font-semibold transition cursor-pointer">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                                                        Perbesar QR
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- Modal Perbesar QR Code --}}
+                                        <div x-show="showQrModal"
+                                             x-cloak
+                                             @keydown.escape.window="showQrModal = false"
+                                             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+                                            <div @click.outside="showQrModal = false"
+                                                 class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#141918] border border-stone-200 dark:border-white/10 shadow-2xl p-6 text-center space-y-4">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="text-left">
+                                                        <h4 class="text-sm font-bold text-stone-900 dark:text-white">Scan QR Download APK</h4>
+                                                        <p class="text-[11px] text-stone-500 dark:text-stone-400">Tak Kasirin POS v{{ $latestApk->version }}@if($latestApk->formattedFileSize()) · {{ $latestApk->formattedFileSize() }}@endif</p>
+                                                    </div>
+                                                    <button type="button" @click="showQrModal = false"
+                                                            class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition cursor-pointer">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                                    </button>
+                                                </div>
+
+                                                <div class="inline-block p-3 rounded-2xl bg-white border border-stone-200 shadow-xs">
+                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data={{ urlencode($apkDownloadUrl) }}"
+                                                         alt="QR Download APK Kasir Besar"
+                                                         class="w-64 h-64 rounded-lg">
+                                                </div>
+
+                                                <div class="rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/80 dark:border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                                    <span class="text-[11px] font-medium text-stone-500 dark:text-stone-400">Kode Outlet</span>
+                                                    <code class="font-mono text-xs font-bold text-[#102F15] dark:text-[#D8CBB7]" x-text="code"></code>
+                                                </div>
+
+                                                <p class="text-[11px] text-stone-500 dark:text-stone-400">
+                                                    Arahkan kamera tablet Android kasir ke QR Code di atas untuk langsung mengunduh file APK.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="text-xs text-stone-500 dark:text-stone-400">
+                                            File APK Aplikasi Kasir belum dirilis oleh admin. Hubungi tim Tak Kasirin untuk link instalasi.
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                             @endif

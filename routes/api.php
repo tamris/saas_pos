@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Pos\ShiftController;
 use App\Http\Controllers\Api\Pos\TransactionController;
 use App\Http\Controllers\Api\Webhook\TelegramOwnerWebhookController;
 use App\Http\Controllers\Api\Webhook\TelegramWebhookController;
+use App\Http\Controllers\AppReleaseController;
 use App\Http\Controllers\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,11 @@ Route::middleware(['throttle:60,1', 'tenant.slug', 'tenant.active', 'tenant.feat
     Route::post('/webhooks/telegram-owner/{tenant:slug}', [TelegramOwnerWebhookController::class, 'handleWebhook'])
         ->name('api.webhooks.telegram-owner');
 });
+
+// Public POS App Version Check (In-App Update tanpa Play Store)
+Route::get('/app/version', [AppReleaseController::class, 'latestVersion'])
+    ->middleware('throttle:120,1')
+    ->name('api.app.version');
 
 // Public POS App Auth (Wajib menyertakan tenant_slug / header X-Tenant-Slug)
 Route::prefix('auth')->group(function () {

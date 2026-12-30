@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppReleaseController;
 use App\Http\Controllers\AuthController;
 use App\Livewire\Addons\AddonIndex;
 use App\Livewire\Analytics\AnalyticsIndex;
@@ -18,6 +19,7 @@ use App\Livewire\SelfOrder\MenuPage;
 use App\Livewire\Settings\SettingIndex;
 use App\Livewire\StockManagement\StockIndex;
 use App\Livewire\SuperAdmin\AdminDashboard;
+use App\Livewire\SuperAdmin\AppReleaseManager;
 use App\Livewire\SuperAdmin\PlanManager;
 use App\Livewire\SuperAdmin\SubscriptionManager;
 use App\Livewire\SuperAdmin\TenantManager;
@@ -32,6 +34,10 @@ Route::get('/', function () {
 
     return view('marketing.landing', compact('plans'));
 })->name('landing');
+
+// 1B. Public APK Download (permanent URL for QR Code & in-app update)
+Route::get('/download/pos-apk', [AppReleaseController::class, 'download'])
+    ->name('app.download-apk');
 
 // 2. Auth & Onboarding Tenant
 Route::middleware('guest')->group(function () {
@@ -54,6 +60,7 @@ Route::prefix('admin')
         Route::get('/tenants', TenantManager::class)->name('tenants');
         Route::get('/subscriptions', SubscriptionManager::class)->name('subscriptions');
         Route::get('/plans', PlanManager::class)->name('plans');
+        Route::get('/app-releases', AppReleaseManager::class)->name('app-releases');
     });
 
 // 4A. Tenant Billing (accessible even if expired/suspended so owner can renew)
