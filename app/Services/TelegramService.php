@@ -914,7 +914,7 @@ class TelegramService
             $qty = (int) $detail->quantity;
             $subtotal = number_format($detail->subtotal, 0, ',', '.');
 
-            $text .= "• {$qty}x <b>{$productName}</b> — Rp {$subtotal}\n";
+            $text .= "• {$qty}x <b>{$productName}</b> - Rp {$subtotal}\n";
 
             // Addon details
             if (!empty($detail->addons) && is_array($detail->addons)) {
@@ -1193,7 +1193,7 @@ class TelegramService
                 $qty = (int) $detail->quantity;
                 $subtotal = number_format($detail->subtotal, 0, ',', '.');
 
-                $text .= "▫️ {$qty}x <b>{$productName}</b> — Rp {$subtotal}\n";
+                $text .= "▫️ {$qty}x <b>{$productName}</b> - Rp {$subtotal}\n";
 
                 // Addon details
                 if (!empty($detail->addons) && is_array($detail->addons)) {

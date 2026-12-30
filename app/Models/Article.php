@@ -110,7 +110,7 @@ class Article extends Model
     {
         $meta = trim((string) $this->meta_title);
 
-        return $meta !== '' ? $meta : ($this->title . ' — Noli Coffee & Space');
+        return $meta !== '' ? $meta : ($this->title . ' - Noli Coffee & Space');
     }
 
     public function getSeoDescriptionAttribute(): string

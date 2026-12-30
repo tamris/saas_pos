@@ -22,12 +22,7 @@
                 <div class="xl:col-span-7 2xl:col-span-8" x-data="{ activeTab: 'store' }">
                     <div class="bg-white dark:bg-[#141A18] rounded-xl border border-stone-200/80 dark:border-white/10 overflow-hidden transition-colors">
 
-                        <div class="px-5 sm:px-6 pt-4 pb-0 border-b border-stone-200/80 dark:border-white/10 space-y-3.5">
-                            <div>
-                                <h2 class="text-sm sm:text-base font-semibold text-stone-900 dark:text-white tracking-tight">Pengaturan Toko &amp; Website</h2>
-                                <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Kelola identitas struk, pajak, loyalty member, serta tampilan landing page.</p>
-                            </div>
-
+                        <div class="px-5 sm:px-6 pt-2 pb-0 border-b border-stone-200/80 dark:border-white/10">
                             {{-- 3-Tab Navigation --}}
                             <div class="flex items-center gap-1 overflow-x-auto -mb-px">
                                 <button type="button" @click="activeTab = 'store'"
@@ -254,13 +249,13 @@
                             <section class="space-y-4 pt-6 border-t border-stone-100 dark:border-white/[0.06]">
                                 <div>
                                     <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Informasi Outlet</h3>
-                                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Nama, kontak, dan alamat yang tampil di struk &amp; halaman publik</p>
+                                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Nama, kontak, dan alamat yang dicetak pada struk pelanggan</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
-                                            Nama Cafe / Outlet <span class="text-rose-500">*</span>
+                                            Nama Outlet <span class="text-rose-500">*</span>
                                         </label>
                                         <input type="text" wire:model.live="shop_name"
                                             class="w-full px-3.5 py-2 text-sm border border-stone-200 dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#102F15]/20 focus:border-[#102F15] dark:focus:border-[#D8CBB7] bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 transition-colors"
@@ -324,56 +319,45 @@
                                 </div>
                             </section>
 
-                            {{-- SECTION 3B: MODE QR CODE STRUK --}}
+                            {{-- SECTION 3B: QR CODE KUSTOM DI STRUK (GOOGLE MAPS / INSTAGRAM) --}}
                             <section class="space-y-4 pt-6 border-t border-stone-100 dark:border-white/[0.06]">
-                                <div>
-                                    <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">Mode QR Code di Struk</h3>
-                                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Pilih tujuan QR Code yang otomatis dicetak pada struk pelanggan (Thermal &amp; Browser)</p>
+                                <div class="flex items-center justify-between gap-4">
+                                    <div>
+                                        <h3 class="text-xs font-semibold text-stone-900 dark:text-white uppercase tracking-wider">QR Code di Struk</h3>
+                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Cetak QR link Google Maps Review, Instagram, atau WhatsApp di bagian bawah struk pelanggan</p>
+                                    </div>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                                        <span class="text-xs font-medium text-stone-600 dark:text-stone-300 hidden sm:inline">{{ $receipt_qr_enabled ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <div class="relative inline-flex items-center">
+                                            <input type="checkbox" wire:model.live="receipt_qr_enabled" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer dark:bg-white/20 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:peer-checked:after:bg-[#0D1A0F] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#102F15] dark:peer-checked:bg-[#D8CBB7]"></div>
+                                        </div>
+                                    </label>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    @php
-                                        $qrOptions = [
-                                            [
-                                                'value' => \App\Models\Setting::QR_MODE_FEEDBACK,
-                                                'title' => 'QR Feedback',
-                                                'badge' => 'Soft Opening',
-                                                'desc' => 'Arahkan ke halaman /feedback di semua struk lunas.',
-                                            ],
-                                            [
-                                                'value' => \App\Models\Setting::QR_MODE_LOYALTY,
-                                                'title' => 'QR Klaim Poin',
-                                                'badge' => 'Loyalty',
-                                                'desc' => 'Token klaim poin 1x pakai untuk pelanggan non-member.',
-                                            ],
-                                            [
-                                                'value' => \App\Models\Setting::QR_MODE_NONE,
-                                                'title' => 'Tanpa QR',
-                                                'badge' => 'Nonaktif',
-                                                'desc' => 'Sembunyikan QR Code agar struk lebih ringkas.',
-                                            ],
-                                        ];
-                                    @endphp
+                                @if ($receipt_qr_enabled)
+                                    <div class="p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] space-y-3.5">
+                                        <div>
+                                            <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+                                                Link Tujuan QR <span class="text-rose-500">*</span>
+                                            </label>
+                                            <input type="url" wire:model.live="receipt_qr_url"
+                                                   class="w-full px-3.5 py-2 text-sm border border-stone-200 dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#102F15]/20 focus:border-[#102F15] dark:focus:border-[#D8CBB7] bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 transition-colors"
+                                                   placeholder="https://g.page/r/... atau https://instagram.com/namaoutlet">
+                                            @error('receipt_qr_url') <span class="text-rose-600 dark:text-rose-400 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
 
-                                    @foreach ($qrOptions as $opt)
-                                        @php $isSelected = $receipt_qr_mode === $opt['value']; @endphp
-                                        <button type="button"
-                                            wire:click="setReceiptQrMode('{{ $opt['value'] }}')"
-                                            class="text-left p-3.5 rounded-xl border transition-all cursor-pointer {{ $isSelected
-                                                ? 'border-[#102F15] dark:border-[#D8CBB7] bg-[#102F15]/[0.04] dark:bg-[#D8CBB7]/[0.08] ring-1 ring-[#102F15]/20 dark:ring-[#D8CBB7]/30'
-                                                : 'border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] hover:border-stone-300 dark:hover:border-white/20' }}">
-                                            <div class="flex items-center justify-between gap-2 mb-1">
-                                                <span class="text-xs font-semibold text-stone-900 dark:text-white">{{ $opt['title'] }}</span>
-                                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded {{ $isSelected
-                                                    ? 'bg-[#102F15] text-white dark:bg-[#D8CBB7] dark:text-[#0D1A0F]'
-                                                    : 'bg-stone-200/70 dark:bg-white/10 text-stone-600 dark:text-stone-300' }}">
-                                                    {{ $opt['badge'] }}
-                                                </span>
-                                            </div>
-                                            <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">{{ $opt['desc'] }}</p>
-                                        </button>
-                                    @endforeach
-                                </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+                                                Teks di Bawah QR
+                                            </label>
+                                            <input type="text" wire:model.live="receipt_qr_label" maxlength="80"
+                                                   class="w-full px-3.5 py-2 text-sm border border-stone-200 dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#102F15]/20 focus:border-[#102F15] dark:focus:border-[#D8CBB7] bg-white dark:bg-[#1B2220] text-stone-900 dark:text-white placeholder-stone-400 transition-colors"
+                                                   placeholder="Contoh: Scan untuk Ulasan Google Maps">
+                                            @error('receipt_qr_label') <span class="text-rose-600 dark:text-rose-400 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+                                    </div>
+                                @endif
                             </section>
 
                             {{-- SECTION 4: OTOMATISASI CETAK --}}

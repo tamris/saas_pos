@@ -3,6 +3,7 @@
 namespace App\Livewire\Billing;
 
 use App\Models\Plan;
+use App\Models\PlatformSetting;
 use App\Models\Subscription;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
@@ -38,6 +39,13 @@ class BillingIndex extends Component
         ]);
 
         $plan = Plan::query()->findOrFail($this->selectedPlanId);
+
+        $currentPlan = $tenant?->plan;
+        if ($tenant && $tenant->isActive() && $currentPlan && (float) $plan->price_monthly < (float) $currentPlan->price_monthly) {
+            session()->flash('error', "Tidak dapat downgrade ke paket {$plan->name} selama paket {$currentPlan->name} masih aktif.");
+            return;
+        }
+
         $amount = $this->billingCycle === 'yearly' && $plan->price_yearly
             ? (float) $plan->price_yearly
             : (float) $plan->price_monthly;
@@ -79,7 +87,16 @@ class BillingIndex extends Component
             ->get();
 
         $pendingSubscription = $subscriptions->firstWhere('status', 'pending');
+        $supportWhatsapp = PlatformSetting::supportWhatsapp();
+        $supportName = PlatformSetting::getValue(PlatformSetting::KEY_SUPPORT_NAME, 'Admin TakKasirin') ?? 'Admin TakKasirin';
 
-        return view('livewire.billing.billing-index', compact('tenant', 'plans', 'subscriptions', 'pendingSubscription'));
+        return view('livewire.billing.billing-index', compact(
+            'tenant',
+            'plans',
+            'subscriptions',
+            'pendingSubscription',
+            'supportWhatsapp',
+            'supportName'
+        ));
     }
 }

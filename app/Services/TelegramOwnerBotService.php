@@ -356,7 +356,7 @@ class TelegramOwnerBotService
 
         $greeting = !empty($fromName) ? "Halo, <b>{$fromName}</b>!" : "Halo, <b>Bos!</b>";
 
-        $text = "🏪 <b>{$shopName} — EXECUTIVE ASSISTANT</b>\n";
+        $text = "🏪 <b>{$shopName} - EXECUTIVE ASSISTANT</b>\n";
         $text .= "🕒 <i>{$todayFormatted}</i>\n";
         $text .= "────────────────────────────\n";
         if ($notice) {
@@ -1189,7 +1189,7 @@ class TelegramOwnerBotService
                     $prodName = htmlspecialchars($detail->product?->name ?? 'Item');
                     $qty = (int) $detail->quantity;
                     $subtotal = number_format((float) $detail->subtotal, 0, ',', '.');
-                    $text .= "▫️ {$qty}x <b>{$prodName}</b> — Rp {$subtotal}\n";
+                    $text .= "▫️ {$qty}x <b>{$prodName}</b> - Rp {$subtotal}\n";
 
                     if (!empty($detail->addons) && is_array($detail->addons)) {
                         foreach ($detail->addons as $addon) {

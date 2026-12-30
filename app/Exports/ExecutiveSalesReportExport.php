@@ -207,7 +207,7 @@ class ExecutiveDashboardSheet implements FromArray, WithTitle, WithStyles, WithC
 
         $rows = [
             // Row 1: Brand Title
-            [strtoupper($shopName) . ' — EXECUTIVE FINANCIAL DASHBOARD'],
+            [strtoupper($shopName) . ' - EXECUTIVE FINANCIAL DASHBOARD'],
             // Row 2: Subtitle
             ['Laporan Ringkasan Kinerja Penjualan, Arus Kas Bersih, & Analisis Bisnis Cafe'],
             // Row 3: Metadata
@@ -567,7 +567,7 @@ class ProfitAndLossSheet implements FromArray, WithTitle, WithStyles, WithColumn
 
         return [
             // Row 1: Header Brand
-            [strtoupper($shopName) . ' — LAPORAN LABA RUGI & ARUS KAS'],
+            [strtoupper($shopName) . ' - LAPORAN LABA RUGI & ARUS KAS'],
             // Row 2: Subtitle
             ['Struktur Finansial Rinci: Pendapatan, HPP, Kas Operasional, & Laba Bersih'],
             // Row 3: Metadata
@@ -801,7 +801,7 @@ class TopProductsRankingSheet implements FromArray, WithTitle, WithStyles, WithC
 
         $rows = [
             // Row 1: Brand Title
-            [strtoupper($shopName) . ' — LEADERBOARD & PERFORMA MENU'],
+            [strtoupper($shopName) . ' - LEADERBOARD & PERFORMA MENU'],
             // Row 2: Subtitle
             ['Peringkat Penjualan Seluruh Menu, Kuantitas Terjual, Margin, dan Kontribusi Toko'],
             // Row 3: Metadata
@@ -1134,7 +1134,7 @@ class SalesTransactionsJournalSheet implements FromArray, WithTitle, WithStyles,
 
         $rows = [
             // Row 1: Brand Title
-            [strtoupper($shopName) . ' — BUKU CATATAN TRANSAKSI PENJUALAN'],
+            [strtoupper($shopName) . ' - BUKU CATATAN TRANSAKSI PENJUALAN'],
             // Row 2: Subtitle
             ['Daftar Rinci Seluruh Nota Penjualan Kasir (Status: Completed / Lunas)'],
             // Row 3: Metadata

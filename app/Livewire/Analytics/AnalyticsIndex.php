@@ -292,11 +292,14 @@ class AnalyticsIndex extends Component
             }
         }
 
-        // 3. Detail Item, Kontribusi Kategori & Ranking Profit Menu
+        // 3. Detail Item, Kontribusi Kategori & Ranking Profit Menu (strictly scoped per tenant)
+        $tenantId = current_tenant_id();
         $itemRows = DB::table('transaction_details')
             ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
             ->leftJoin('products', 'transaction_details.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->where('transactions.tenant_id', $tenantId)
+            ->where('transaction_details.tenant_id', $tenantId)
             ->where('transactions.status', 'completed')
             ->where(function ($q) {
                 $q->where('transactions.order_source', '!=', 'self_order')

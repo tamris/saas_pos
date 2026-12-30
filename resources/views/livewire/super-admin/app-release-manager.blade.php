@@ -86,7 +86,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-stone-600 dark:text-stone-300 max-w-xs truncate">
-                                {{ $rel->release_notes ?: '—' }}
+                                {{ $rel->release_notes ?: '-' }}
                             </td>
                             <td class="px-4 py-3.5 text-center font-semibold text-stone-700 dark:text-stone-200">
                                 {{ number_format($rel->download_count) }}×
@@ -106,7 +106,7 @@
                                             class="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
-                                    <button wire:click="deleteRelease({{ $rel->id }})" wire:confirm="Hapus rilis v{{ $rel->version }}?" title="Hapus"
+                                    <button wire:click="confirmDelete({{ $rel->id }})" title="Hapus"
                                             class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
@@ -123,6 +123,11 @@
                 </tbody>
             </table>
         </div>
+        @if ($releases->hasPages())
+            <div class="px-5 py-3 border-t border-stone-200/80 dark:border-white/10">
+                {{ $releases->links() }}
+            </div>
+        @endif
     </div>
 
     {{-- Modal Create / Edit --}}
@@ -211,6 +216,35 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    @endif
+
+    {{-- Modal Konfirmasi Hapus --}}
+    @if($deletingId)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+            <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#141918] border border-stone-200 dark:border-white/10 shadow-xl p-5 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Hapus Rilis v{{ $deletingVersion }}?</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-relaxed">
+                            File APK dan data rilis ini akan dihapus permanen. Tenant tidak akan bisa mengunduh versi ini lagi.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200/80 dark:border-white/10">
+                    <button type="button" wire:click="cancelDelete"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" wire:click="deleteRelease"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+                        Ya, Hapus
+                    </button>
+                </div>
             </div>
         </div>
     @endif

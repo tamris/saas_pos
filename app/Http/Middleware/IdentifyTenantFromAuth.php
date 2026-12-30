@@ -21,6 +21,11 @@ class IdentifyTenantFromAuth
             abort(403, 'Tenant context tidak ditemukan untuk pengguna ini.');
         }
 
+        // Enforce email OTP verification on web routes for unverified owners
+        if (! $request->expectsJson() && ! $request->is('api/*') && is_null($user->email_verified_at)) {
+            return redirect()->route('verification.otp.notice');
+        }
+
         $tenant = $user->tenant;
 
         if (! $tenant) {

@@ -96,7 +96,7 @@ class TopProductsExport implements FromArray, WithTitle, WithStyles, WithColumnF
 
         $rows = [
             // Row 1: Header Brand
-            [strtoupper($shopName) . ' — ANALISIS MENU & STRATEGI PRODUK'],
+            [strtoupper($shopName) . ' - ANALISIS MENU & STRATEGI PRODUK'],
             // Row 2: Subtitle
             ['Peringkat Penjualan, Kontribusi Omset, Margin Keuntungan, & Rekomendasi Bisnis'],
             // Row 3: Metadata

@@ -641,7 +641,7 @@ class IngredientIndex extends Component
             'wasteQty.gt' => 'Jumlah harus lebih dari 0.',
         ]);
 
-        $finalReason = trim($this->wasteReason . ($this->wasteCustomNote ? ' — ' . $this->wasteCustomNote : ''));
+        $finalReason = trim($this->wasteReason . ($this->wasteCustomNote ? ' - ' . $this->wasteCustomNote : ''));
 
         app(IngredientService::class)->recordWaste(
             (int) $this->wasteIngredientId,
@@ -949,7 +949,7 @@ class IngredientIndex extends Component
             ? $stockQuery->paginate(12, ['*'], 'stockPage')
             : collect();
 
-        // 3. Tab 2 Data (Stok Opname) — Hanya query saat tab 'opname' aktif!
+        // 3. Tab 2 Data (Stok Opname) - Hanya query saat tab 'opname' aktif!
         $opnameItems = collect();
         $recentOpnameSessions = collect();
         $sessionUsers = collect();
@@ -1012,7 +1012,7 @@ class IngredientIndex extends Component
             }
         }
 
-        // 4. Tab 3 Data (Riwayat Mutasi) — Hanya query saat tab 'mutations' aktif!
+        // 4. Tab 3 Data (Riwayat Mutasi) - Hanya query saat tab 'mutations' aktif!
         $mutations = collect();
         if ($this->activeTab === 'mutations') {
             $mutationQuery = StockMutation::with([
@@ -1038,7 +1038,7 @@ class IngredientIndex extends Component
         $linkProductCategories = $this->showLinkMenusModal ? Category::orderBy('name')->get() : collect();
         $linkSelectedCount = count(array_filter($this->linkSelected));
 
-        // 5. Tab Bahan Olahan (Sub-Resep) — Hanya query saat tab 'prep' aktif!
+        // 5. Tab Bahan Olahan (Sub-Resep) - Hanya query saat tab 'prep' aktif!
         $prepTotalCount = $allIngredients->where('is_prep', true)->count();
         $prepIngredients = collect();
 

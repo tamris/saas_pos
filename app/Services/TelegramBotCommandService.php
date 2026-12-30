@@ -787,15 +787,15 @@ class TelegramBotCommandService
     {
         $text = "📖 <b>PANDUAN PERINTAH BOT</b>\n";
         $text .= "────────────────────\n";
-        $text .= "• /menu — Tampilkan menu tombol utama\n";
-        $text .= "• /omset — Laporan omset & uang masuk hari ini\n";
-        $text .= "• /laris — 5 Menu paling laris hari ini\n";
-        $text .= "• /item — Total minuman &amp; makanan terjual hari ini\n";
-        $text .= "• /shift — Status kasir & uang kas laci aktif\n";
-        $text .= "• /pengeluaran — Catatan uang keluar / operasional\n";
-        $text .= "• /kemarin — Komparasi omset kemarin vs hari ini\n";
-        $text .= "• /void — Log pesanan yang dibatalkan kasir\n";
-        $text .= "• /bulan — Rekapitulasi omset bulan berjalan\n";
+        $text .= "• /menu - Tampilkan menu tombol utama\n";
+        $text .= "• /omset - Laporan omset & uang masuk hari ini\n";
+        $text .= "• /laris - 5 Menu paling laris hari ini\n";
+        $text .= "• /item - Total minuman &amp; makanan terjual hari ini\n";
+        $text .= "• /shift - Status kasir & uang kas laci aktif\n";
+        $text .= "• /pengeluaran - Catatan uang keluar / operasional\n";
+        $text .= "• /kemarin - Komparasi omset kemarin vs hari ini\n";
+        $text .= "• /void - Log pesanan yang dibatalkan kasir\n";
+        $text .= "• /bulan - Rekapitulasi omset bulan berjalan\n";
         $text .= "────────────────────";
 
         $keyboard = [

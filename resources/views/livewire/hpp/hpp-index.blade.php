@@ -9,6 +9,8 @@
 
         <main class="p-4 sm:p-6 space-y-5 flex-1 max-w-[1600px] w-full mx-auto">
 
+            @include('livewire.includes.hpp-guide', ['autoOpen' => \App\Models\Ingredient::query()->count() === 0])
+
             {{-- KPI SUMMARY CARDS --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {{-- 1. Rata-Rata Margin --}}
@@ -529,7 +531,7 @@
                                                         </button>
                                                     </template>
                                                     <div x-show="filtered.length === 0" class="px-3 py-2.5 text-[11px] text-stone-400">
-                                                        Bahan baru — akan otomatis masuk Master Stok saat resep disimpan.
+                                                        Bahan baru - akan otomatis masuk Master Stok saat resep disimpan.
                                                     </div>
                                                 </div>
                                             </div>

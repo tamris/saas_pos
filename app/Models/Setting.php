@@ -23,6 +23,7 @@ class Setting extends Model
         'tax_rate' => 'decimal:2',
         'takeaway_fee' => 'decimal:2',
         'show_tax_receipt' => 'boolean',
+        'receipt_qr_enabled' => 'boolean',
         'space_photos' => 'array',
         'featured_reviews' => 'array',
         'hpp_target_penjualan_bulanan' => 'integer',

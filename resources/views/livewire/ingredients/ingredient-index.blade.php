@@ -8,6 +8,8 @@
 
             @include('livewire.includes.flash-toast')
 
+            @include('livewire.includes.hpp-guide', ['autoOpen' => ($totalCount ?? 0) === 0])
+
             {{-- ROW 1: KPI METRICS --}}
             <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
                 <button type="button" wire:click="setStatusFilter('all')"
@@ -587,7 +589,7 @@
 
                                         <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap font-semibold">
                                             @if(!$hasPhys)
-                                                <span class="text-stone-300 dark:text-stone-600 font-normal">—</span>
+                                                <span class="text-stone-300 dark:text-stone-600 font-normal">-</span>
                                             @elseif(abs($diff) < 0.001)
                                                 <span class="text-emerald-700 dark:text-emerald-400 text-xs">Sesuai (0)</span>
                                             @elseif($diff > 0)
@@ -599,7 +601,7 @@
 
                                         <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap text-xs font-medium">
                                             @if(!$hasPhys || abs($diff) < 0.001)
-                                                <span class="text-stone-300 dark:text-stone-600 font-normal">—</span>
+                                                <span class="text-stone-300 dark:text-stone-600 font-normal">-</span>
                                             @elseif($diffRp > 0)
                                                 <span class="text-emerald-700 dark:text-emerald-400">+Rp {{ number_format($diffRp, 0, ',', '.') }}</span>
                                             @else
@@ -1179,7 +1181,7 @@
                         <div class="px-5 sm:px-6 py-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
                             <div class="min-w-0">
                                 <h3 class="text-sm sm:text-base font-semibold text-stone-900 dark:text-white truncate">
-                                    Hubungkan ke Menu — {{ $linkIngredientName }}
+                                    Hubungkan ke Menu - {{ $linkIngredientName }}
                                 </h3>
                                 <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums">
                                     Centang semua menu yang memakai bahan ini &middot; Modal Rp {{ number_format($linkIngredientCostPerUnit, fmod($linkIngredientCostPerUnit, 1) == 0 ? 0 : 1, ',', '.') }} / {{ $linkIngredientUnit }}

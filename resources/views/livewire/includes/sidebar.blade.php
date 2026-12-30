@@ -7,6 +7,7 @@
     $role = auth()->user()->role;
     $isOwner = $role === 'owner';
     $isManagerOrOwner = in_array($role, ['owner', 'manager'], true);
+    $isTenantActive = $tenant ? $tenant->isActive() : true;
 
     $currentPath = trim(request()->path(), '/');
     if (str_starts_with($currentPath, 'livewire')) {
@@ -80,6 +81,19 @@
 
         {{-- Navigation (100% noli_coffee structure, SaaS role-based) --}}
         <nav class="sidebar-nav flex-1 px-3 py-3 space-y-3.5 overflow-y-auto overflow-x-hidden">
+            @if(!$isTenantActive)
+                {{-- Saat langganan belum aktif / expired, hanya Langganan & Tagihan yang bisa diakses --}}
+                <div class="sidebar-group space-y-0.5">
+                    <p class="sidebar-group-title px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500">Aktivasi Akun</p>
+                    <a href="{{ route('app.billing') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
+                        @mouseenter="showTip($el, 'Langganan & Tagihan')" @mouseleave="hideTip()"
+                        class="{{ $linkBase }} {{ $isNav('app.billing', 'app/billing') ? $linkActive : $linkIdle }}">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                        <span class="sidebar-label truncate">Langganan &amp; Tagihan</span>
+                    </a>
+                </div>
+                <div class="space-y-3.5 opacity-35 pointer-events-none select-none" aria-disabled="true">
+            @endif
             {{-- Group 1: Utama --}}
             <div class="sidebar-group space-y-0.5">
                 <p class="sidebar-group-title px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500">Utama</p>
@@ -222,12 +236,14 @@
                     <span class="sidebar-label truncate">Pengaturan Toko</span>
                 </a>
 
+                @if($isTenantActive)
                 <a href="{{ route('app.billing') }}" @click="if(window.innerWidth < 1280) mobileSidebarOpen = false"
                     @mouseenter="showTip($el, 'Langganan & Tagihan')" @mouseleave="hideTip()"
                     class="{{ $linkBase }} {{ $isNav('app.billing', 'app/billing') ? $linkActive : $linkIdle }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                     <span class="sidebar-label truncate">Langganan &amp; Tagihan</span>
                 </a>
+                @endif
                 @endif
 
                 @if(false && $tenant)
@@ -239,6 +255,9 @@
                 </a>
                 @endif
             </div>
+            @if(!$isTenantActive)
+                </div>
+            @endif
         </nav>
 
         {{-- Bottom Profile Card --}}
@@ -253,12 +272,46 @@
                         <div class="text-[10px] text-stone-500 dark:text-stone-400 capitalize">{{ auth()->user()->role }}</div>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" title="Keluar" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
+                <div x-data="{ showLogoutModal: false }">
+                    <button type="button" @click="showLogoutModal = true" title="Keluar" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </button>
-                </form>
+
+                    <template x-teleport="body">
+                        <div x-show="showLogoutModal"
+                             x-cloak
+                             @keydown.escape.window="showLogoutModal = false"
+                             class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                            <div @click.outside="showLogoutModal = false"
+                                 class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#141918] border border-stone-200 dark:border-white/10 shadow-xl p-5 space-y-4">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Keluar dari Back Office?</h3>
+                                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-relaxed">
+                                            Sesi Anda akan diakhiri dan Anda harus login kembali untuk mengakses dashboard outlet.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200/80 dark:border-white/10">
+                                    <button type="button" @click="showLogoutModal = false"
+                                            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10 transition cursor-pointer">
+                                        Batal
+                                    </button>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit"
+                                                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+                                            Ya, Keluar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
             </div>
         </div>
     </aside>

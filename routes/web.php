@@ -21,6 +21,7 @@ use App\Livewire\StockManagement\StockIndex;
 use App\Livewire\SuperAdmin\AdminDashboard;
 use App\Livewire\SuperAdmin\AppReleaseManager;
 use App\Livewire\SuperAdmin\PlanManager;
+use App\Livewire\SuperAdmin\PlatformSettingManager;
 use App\Livewire\SuperAdmin\SubscriptionManager;
 use App\Livewire\SuperAdmin\TenantManager;
 use App\Livewire\Transactions\TransactionIndex;
@@ -45,11 +46,18 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset.form');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.update');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+Route::middleware('auth')->group(function () {
+    Route::get('/verify-otp', [AuthController::class, 'showVerifyOtp'])->name('verification.otp.notice');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('verification.otp.verify');
+    Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])->middleware('throttle:5,1')->name('verification.otp.resend');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
 // 3. Super Admin Panel
 Route::prefix('admin')
@@ -61,6 +69,7 @@ Route::prefix('admin')
         Route::get('/subscriptions', SubscriptionManager::class)->name('subscriptions');
         Route::get('/plans', PlanManager::class)->name('plans');
         Route::get('/app-releases', AppReleaseManager::class)->name('app-releases');
+        Route::get('/platform-settings', PlatformSettingManager::class)->name('platform-settings');
     });
 
 // 4A. Tenant Billing (accessible even if expired/suspended so owner can renew)

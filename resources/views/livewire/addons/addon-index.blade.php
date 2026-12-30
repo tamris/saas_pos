@@ -235,7 +235,7 @@
                                 </div>
                             </div>
 
-                            {{-- Tautkan Bahan Baku (Opsional — Searchable 0ms) --}}
+                            {{-- Tautkan Bahan Baku (Opsional - Searchable 0ms) --}}
                             @php
                                 $addonIngJson = $ingredients->map(fn ($i) => [
                                     'id' => (int) $i->id,

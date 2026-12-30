@@ -29,7 +29,10 @@ class SettingIndex extends Component
     public $shop_logo;
     public $new_logo;
     public $show_logo_receipt = true;
-    public string $receipt_qr_mode = Setting::QR_MODE_FEEDBACK;
+    public string $receipt_qr_mode = Setting::QR_MODE_NONE;
+    public bool $receipt_qr_enabled = false;
+    public string $receipt_qr_url = '';
+    public string $receipt_qr_label = 'Scan untuk Ulasan Google Maps';
 
     // Pengaturan Telegram Owner (Per-Tenant Terenkripsi)
     public $telegram_bot_token = '';
@@ -74,6 +77,9 @@ class SettingIndex extends Component
             $this->shop_logo = $setting->shop_logo;
             $this->show_logo_receipt = (bool) ($setting->show_logo_receipt ?? true);
             $this->receipt_qr_mode = $setting->getReceiptQrMode();
+            $this->receipt_qr_enabled = (bool) ($setting->receipt_qr_enabled ?? false);
+            $this->receipt_qr_url = (string) ($setting->receipt_qr_url ?? '');
+            $this->receipt_qr_label = (string) ($setting->receipt_qr_label ?: 'Scan untuk Ulasan Google Maps');
             $this->telegram_bot_token = $setting->telegram_bot_token ?? '';
             $this->telegram_owner_chat_id = $setting->telegram_owner_chat_id ?? '';
             $this->telegram_chat_id = $setting->telegram_chat_id ?? '';
@@ -227,7 +233,12 @@ class SettingIndex extends Component
             'tax_rate' => 'required|numeric|min:0|max:100',
             'takeaway_fee' => 'nullable|numeric|min:0',
             'tax_mode' => 'required|in:exclude,include',
-            'receipt_qr_mode' => 'required|in:loyalty,feedback,none',
+            'receipt_qr_enabled' => 'boolean',
+            'receipt_qr_url' => $this->receipt_qr_enabled ? 'required|url|max:500' : 'nullable|url|max:500',
+            'receipt_qr_label' => 'nullable|string|max:80',
+        ], [
+            'receipt_qr_url.required' => 'Link tujuan QR wajib diisi saat QR di Struk aktif.',
+            'receipt_qr_url.url' => 'Format link QR tidak valid (awalan harus https:// atau http://).',
         ]);
 
         // Update data pertama, atau create kalau belum ada
@@ -254,7 +265,10 @@ class SettingIndex extends Component
             'auto_print_receipt' => $this->auto_print_receipt,
             'auto_print_kitchen' => $this->auto_print_kitchen,
             'show_logo_receipt' => (bool) $this->show_logo_receipt,
-            'receipt_qr_mode' => $resolvedQrMode,
+            'receipt_qr_mode' => $this->receipt_qr_enabled ? 'custom' : Setting::QR_MODE_NONE,
+            'receipt_qr_enabled' => (bool) $this->receipt_qr_enabled,
+            'receipt_qr_url' => trim($this->receipt_qr_url) ?: null,
+            'receipt_qr_label' => trim($this->receipt_qr_label) ?: 'Scan untuk Ulasan Google Maps',
             'point_enabled' => $canUseLoyalty ? (bool) $this->point_enabled : false,
             'telegram_bot_token' => $canUseTelegram ? (trim((string) $this->telegram_bot_token) ?: null) : ($setting?->telegram_bot_token),
             'telegram_owner_chat_id' => $canUseTelegram ? (trim((string) $this->telegram_owner_chat_id) ?: null) : ($setting?->telegram_owner_chat_id),

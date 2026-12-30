@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', $tenant->name . ' — Dashboard POS')
+@section('title', $tenant->name . ' - Dashboard POS')
 
 @section('content')
 <div class="min-h-screen bg-stone-100">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-3">
                 <span class="font-bold text-lg text-stone-900">{{ $tenant->name }}</span>
                 <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
-                    {{ strtoupper($tenant->status) }} — {{ $tenant->plan?->name ?? 'Default' }}
+                    {{ strtoupper($tenant->status) }} - {{ $tenant->plan?->name ?? 'Default' }}
                 </span>
             </div>
             <div class="flex items-center gap-4 text-sm">

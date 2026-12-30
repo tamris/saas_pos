@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', 'Tak Kasirin — Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
+@section('title', 'Tak Kasirin - Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
 
 @section('content')
 <div class="min-h-screen flex flex-col">
@@ -161,7 +161,7 @@
                     </h2>
                 </div>
                 <div class="lg:col-span-5 text-sm text-stone-400 leading-relaxed">
-                    Barista tidak perlu buka browser yang berat — cukup pakai <strong class="text-white font-semibold">Aplikasi Tablet Kasir</strong> yang responsif dan tersambung printer thermal. Sementara Owner bebas atur resep, HPP, dan pantau profit dari <strong class="text-white font-semibold">Web Back Office</strong>.
+                    Barista tidak perlu buka browser yang berat - cukup pakai <strong class="text-white font-semibold">Aplikasi Tablet Kasir</strong> yang responsif dan tersambung printer thermal. Sementara Owner bebas atur resep, HPP, dan pantau profit dari <strong class="text-white font-semibold">Web Back Office</strong>.
                 </div>
             </div>
 
@@ -191,7 +191,7 @@
                         </div>
                         <h3 class="mt-1.5 font-bold text-base text-white">Multi-Printer Kasir, Bar &amp; Dapur Otomatis</h3>
                         <p class="mt-1 text-xs text-stone-400 leading-relaxed">
-                            Begitu QRIS atau tunai lunas, cetak otomatis ke banyak printer sekaligus — struk pelanggan di kasir, tiket kopi di bar, dan tiket makanan di dapur.
+                            Begitu QRIS atau tunai lunas, cetak otomatis ke banyak printer sekaligus - struk pelanggan di kasir, tiket kopi di bar, dan tiket makanan di dapur.
                         </p>
                     </button>
 
@@ -204,7 +204,7 @@
                         </div>
                         <h3 class="mt-1.5 font-bold text-base text-white">Riwayat Transaksi &amp; Cetak Ulang</h3>
                         <p class="mt-1 text-xs text-stone-400 leading-relaxed">
-                            Filter transaksi selesai, Open Bill, atau dibatalkan per metode bayar — semua tersinkron real-time ke Web Back Office.
+                            Filter transaksi selesai, Open Bill, atau dibatalkan per metode bayar - semua tersinkron real-time ke Web Back Office.
                         </p>
                     </button>
                 </div>

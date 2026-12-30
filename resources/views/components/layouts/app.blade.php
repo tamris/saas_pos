@@ -1853,7 +1853,7 @@
                                 formatter: (val, { dataPointIndex }) => {
                                     const suffix = topData.mode === 'usage' ? 'x terpakai' : ' menu';
                                     const detail = (topData.details || [])[dataPointIndex] || '';
-                                    return val + suffix + (detail ? ' — ' + detail : '');
+                                    return val + suffix + (detail ? ' - ' + detail : '');
                                 }
                             }
                         }

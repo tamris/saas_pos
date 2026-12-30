@@ -74,21 +74,68 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <div class="bg-white/10 rounded-xl p-4 space-y-1">
-                                <div class="text-[#D8CBB7] font-semibold uppercase tracking-wider text-[10px]">Rekening Tujuan Transfer</div>
-                                <div class="text-base font-bold">BCA &middot; 1234 5678 90</div>
-                                <div class="text-stone-300">a.n. Tak Kasirin</div>
+                        @php
+                            $bankAccounts = \App\Models\PlatformBankAccount::active()->get()->map(fn ($b) => [
+                                'id' => $b->id,
+                                'bank_name' => $b->bank_name,
+                                'account_number' => $b->account_number,
+                                'account_name' => $b->account_name,
+                            ])->values();
+                            $amountFmt = number_format((float) $pendingSubscription->amount, 0, ',', '.');
+                        @endphp
+
+                        <div x-data="{
+                            banks: @js($bankAccounts),
+                            selectedIdx: 0,
+                            copied: false,
+                            get activeBank() {
+                                return this.banks[this.selectedIdx] || { bank_name: 'BCA', account_number: '1234567890', account_name: 'Tak Kasirin' };
+                            },
+                            get formattedAccountNumber() {
+                                const digits = String(this.activeBank.account_number || '').replace(/\s+/g, '');
+                                return digits.replace(/(.{4})(?=.)/g, '$1 ');
+                            },
+                            get waUrl() {
+                                const msg = `Halo {{ $supportName }}, saya ingin konfirmasi pembayaran invoice {{ $pendingSubscription->invoice_number }} untuk outlet {{ $tenant->name }} sebesar Rp {{ $amountFmt }} ke rekening ${this.activeBank.bank_name} (${this.formattedAccountNumber}).`;
+                                return 'https://wa.me/{{ $supportWhatsapp }}?text=' + encodeURIComponent(msg);
+                            }
+                        }" class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                            <div class="bg-white/[0.07] border border-white/10 rounded-xl p-4 space-y-3.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-[#D8CBB7] font-semibold uppercase tracking-wider text-[10px]">Rekening Tujuan Transfer</div>
+                                    <template x-if="banks.length > 1">
+                                        <div class="flex flex-wrap gap-1">
+                                            <template x-for="(b, idx) in banks" :key="b.id">
+                                                <button type="button"
+                                                        @click="selectedIdx = idx; copied = false"
+                                                        class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer"
+                                                        :class="selectedIdx === idx ? 'bg-[#D8CBB7] text-[#0D1A0F]' : 'bg-white/10 text-white/75 hover:bg-white/20'"
+                                                        x-text="b.bank_name">
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3 pt-1 border-t border-white/10">
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-semibold text-[#D8CBB7]/90 uppercase tracking-wider" x-text="activeBank.bank_name"></div>
+                                        <div class="text-lg font-extrabold font-mono tracking-wider text-white mt-0.5 tabular-nums" x-text="formattedAccountNumber"></div>
+                                        <div class="text-[11px] text-stone-300 mt-0.5" x-text="'a.n. ' + activeBank.account_name"></div>
+                                    </div>
+                                    <button type="button"
+                                            @click="navigator.clipboard.writeText(activeBank.account_number.replace(/\s+/g, '')); copied = true; setTimeout(() => copied = false, 2000)"
+                                            class="px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold transition cursor-pointer shrink-0">
+                                        <span x-text="copied ? 'Tersalin!' : 'Salin No. Rek'">Salin No. Rek</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="flex flex-col justify-between gap-3">
                                 <p class="text-stone-300 leading-relaxed">
-                                    Setelah transfer, kirim bukti transfer ke WhatsApp Admin agar paket dan masa aktif kafe Anda langsung diaktifkan.
+                                    Setelah transfer, kirim bukti transfer ke WhatsApp Admin agar paket dan masa aktif outlet Anda langsung diaktifkan.
                                 </p>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    @php
-                                        $waText = urlencode("Halo Admin Tak Kasirin, saya ingin konfirmasi pembayaran invoice {$pendingSubscription->invoice_number} untuk kafe {$tenant->name} sebesar Rp " . number_format((float) $pendingSubscription->amount, 0, ',', '.'));
-                                    @endphp
-                                    <a href="https://wa.me/6281234567890?text={{ $waText }}" target="_blank"
+                                    <a :href="waUrl" target="_blank"
                                        class="px-4 py-2 rounded-lg bg-[#D8CBB7] hover:bg-white text-[#0D1A0F] font-semibold transition">
                                         Konfirmasi via WhatsApp
                                     </a>
@@ -182,10 +229,20 @@
                                         </ul>
                                     </div>
 
-                                    <button type="button" wire:click="selectAndCreateInvoice({{ $plan->id }})"
-                                            class="mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition cursor-pointer {{ $isPro ? 'bg-[#D8CBB7] hover:bg-white text-[#0D1A0F]' : 'bg-[#102F15] hover:bg-[#194320] dark:bg-white/10 dark:hover:bg-white/15 text-white' }}">
-                                        {{ $isCurrent ? 'Perpanjang ' . $plan->name : 'Upgrade ke ' . $plan->name }}
-                                    </button>
+                                    @php
+                                        $isLowerTier = $tenant->isActive() && $tenant->plan && ((float) $plan->price_monthly < (float) $tenant->plan->price_monthly);
+                                    @endphp
+                                    @if ($isLowerTier)
+                                        <button type="button" disabled
+                                                class="mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-white/5 text-stone-400 dark:text-stone-500 border border-stone-200/70 dark:border-white/10 cursor-not-allowed">
+                                            Sudah Termasuk di Paket Anda
+                                        </button>
+                                    @else
+                                        <button type="button" wire:click="selectAndCreateInvoice({{ $plan->id }})"
+                                                class="mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition cursor-pointer {{ $isPro ? 'bg-[#D8CBB7] hover:bg-white text-[#0D1A0F]' : 'bg-[#102F15] hover:bg-[#194320] dark:bg-white/10 dark:hover:bg-white/15 text-white' }}">
+                                            {{ $isCurrent ? 'Perpanjang ' . $plan->name : 'Upgrade ke ' . $plan->name }}
+                                        </button>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>

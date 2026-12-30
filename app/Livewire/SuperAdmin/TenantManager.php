@@ -3,11 +3,17 @@
 namespace App\Livewire\SuperAdmin;
 
 use App\Actions\ProvisionNewTenantAction;
+use App\Mail\SubscriptionInvoicePaidMail;
+use App\Mail\TenantFollowUpMail;
 use App\Models\Plan;
+use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -25,6 +31,73 @@ class TenantManager extends Component
     public string $statusFilter = '';
 
     public bool $showCreateModal = false;
+
+    public ?int $detailTenantId = null;
+
+    public string $followUpNote = '';
+
+    public function openDetailModal(int $tenantId): void
+    {
+        $this->detailTenantId = $tenantId;
+        $this->followUpNote = '';
+    }
+
+    public function closeDetailModal(): void
+    {
+        $this->reset(['detailTenantId', 'followUpNote']);
+    }
+
+    public function sendFollowUpEmail(int $tenantId): void
+    {
+        $tenant = Tenant::query()->with('plan')->findOrFail($tenantId);
+        $recipientEmail = $tenant->owner_email
+            ?: User::query()->where('tenant_id', $tenant->id)->where('role', 'owner')->value('email');
+
+        if (! $recipientEmail) {
+            session()->flash('status', "Email owner untuk {$tenant->name} tidak ditemukan.");
+            return;
+        }
+
+        try {
+            Mail::to($recipientEmail)->send(new TenantFollowUpMail($tenant, trim($this->followUpNote)));
+            $this->reset(['detailTenantId', 'followUpNote']);
+            session()->flash('status', "Email follow-up berhasil dikirim ke {$recipientEmail} ({$tenant->name}).");
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email follow-up tenant', [
+                'tenant_id' => $tenant->id,
+                'email' => $recipientEmail,
+                'error' => $e->getMessage(),
+            ]);
+            session()->flash('status', "Gagal mengirim email follow-up ke {$recipientEmail}. Cek konfigurasi SMTP.");
+        }
+    }
+
+    public function buildFollowUpWaUrl(Tenant $tenant, string $customNote = ''): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $tenant->owner_phone);
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+
+        $owner = $tenant->owner_name ?: 'Owner';
+        $endDate = $tenant->status === 'trial' ? $tenant->trial_ends_at : $tenant->expires_at;
+        $daysLeft = $endDate ? (int) now()->startOfDay()->diffInDays($endDate->copy()->startOfDay(), false) : null;
+
+        if ($tenant->status === 'trial') {
+            $sisa = ($daysLeft !== null && $daysLeft >= 0) ? " (tersisa {$daysLeft} hari lagi)" : '';
+            $msg = "Halo Kak {$owner}, saya dari tim Tak Kasirin. Bagaimana pengalaman mencoba Tak Kasirin untuk {$tenant->name}{$sisa}? Kalau ada kendala setup menu, printer, atau Apps Kasir, boleh kabari ya Kak!";
+        } elseif ($tenant->status === 'expired') {
+            $msg = "Halo Kak {$owner}, masa aktif langganan {$tenant->name} di Tak Kasirin sudah berakhir. Data outlet tetap aman - kalau mau perpanjang biar bisa lanjut operasional, silakan kabari ya Kak!";
+        } else {
+            $msg = "Halo Kak {$owner}, salam dari tim Tak Kasirin! Semoga operasional {$tenant->name} lancar terus. Kalau ada kendala atau butuh bantuan, langsung chat di sini ya Kak.";
+        }
+
+        if (trim($customNote) !== '') {
+            $msg .= "\n\n" . trim($customNote);
+        }
+
+        return 'https://wa.me/' . $digits . '?text=' . urlencode($msg);
+    }
 
     public string $shop_name = '';
 
@@ -157,7 +230,27 @@ class TenantManager extends Component
             ]);
         });
 
-        session()->flash('status', "Pembayaran {$subscription->invoice_number} ({$tenant->name}) dikonfirmasi lunas.");
+        $subscription->refresh()->load(['tenant', 'plan']);
+
+        $recipientEmail = $tenant->owner_email
+            ?: $tenant->users()->where('role', 'owner')->value('email');
+
+        $mailNotice = '';
+        if ($recipientEmail) {
+            try {
+                Mail::to($recipientEmail)->send(new SubscriptionInvoicePaidMail($subscription));
+                $mailNotice = " Invoice lunas telah dikirim ke {$recipientEmail}.";
+            } catch (\Throwable $e) {
+                Log::error('Gagal mengirim email invoice langganan', [
+                    'subscription_id' => $subscription->id,
+                    'email' => $recipientEmail,
+                    'error' => $e->getMessage(),
+                ]);
+                $mailNotice = ' (Email invoice gagal dikirim, cek log SMTP).';
+            }
+        }
+
+        session()->flash('status', "Pembayaran {$subscription->invoice_number} ({$tenant->name}) dikonfirmasi lunas.{$mailNotice}");
     }
 
     public function rejectSubscription(int $subscriptionId): void
@@ -200,6 +293,18 @@ class TenantManager extends Component
             ->latest()
             ->get();
 
-        return view('livewire.super-admin.tenant-manager', compact('tenants', 'plans', 'stats', 'pendingSubscriptions'));
+        $detailTenant = null;
+        $detailStats = ['products' => 0, 'users' => 0];
+        if ($this->detailTenantId) {
+            $detailTenant = Tenant::query()->with('plan')->find($this->detailTenantId);
+            if ($detailTenant) {
+                $detailStats = [
+                    'products' => Product::withoutGlobalScopes()->where('tenant_id', $detailTenant->id)->count(),
+                    'users' => User::query()->where('tenant_id', $detailTenant->id)->count(),
+                ];
+            }
+        }
+
+        return view('livewire.super-admin.tenant-manager', compact('tenants', 'plans', 'stats', 'pendingSubscriptions', 'detailTenant', 'detailStats'));
     }
 }

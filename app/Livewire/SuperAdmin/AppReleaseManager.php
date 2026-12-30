@@ -8,15 +8,19 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 #[Layout('layouts.admin')]
 #[Title('Rilis Aplikasi Kasir')]
 class AppReleaseManager extends Component
 {
     use WithFileUploads;
+    use WithPagination;
 
     public bool $showModal = false;
     public ?int $editingId = null;
+    public ?int $deletingId = null;
+    public string $deletingVersion = '';
 
     public string $version = '';
     public int $build_number = 1;
@@ -126,14 +130,31 @@ class AppReleaseManager extends Component
         $release->update(['is_active' => !$release->is_active]);
     }
 
-    public function deleteRelease(int $id): void
+    public function confirmDelete(int $id): void
     {
         $release = AppRelease::findOrFail($id);
+        $this->deletingId = $release->id;
+        $this->deletingVersion = $release->version;
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->reset(['deletingId', 'deletingVersion']);
+    }
+
+    public function deleteRelease(): void
+    {
+        if (!$this->deletingId) {
+            return;
+        }
+        $release = AppRelease::findOrFail($this->deletingId);
         if ($release->file_path && Storage::disk('public')->exists($release->file_path)) {
             Storage::disk('public')->delete($release->file_path);
         }
+        $version = $release->version;
         $release->delete();
-        session()->flash('status', 'Rilis berhasil dihapus.');
+        $this->reset(['deletingId', 'deletingVersion']);
+        session()->flash('status', "Rilis v{$version} berhasil dihapus.");
     }
 
     public function render()
@@ -141,7 +162,7 @@ class AppReleaseManager extends Component
         $releases = AppRelease::query()
             ->orderByDesc('build_number')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(10);
 
         $baseUrl = rtrim((string) config('app.url'), '/');
 

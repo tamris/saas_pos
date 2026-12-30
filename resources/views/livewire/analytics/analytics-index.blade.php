@@ -290,7 +290,7 @@
                     <div class="px-5 py-3.5 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Menu Perlu Perhatian</h2>
-                            <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Menu aktif paling jarang dipesan — cocok untuk promo bundling</p>
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Menu aktif paling jarang dipesan - cocok untuk promo bundling</p>
                         </div>
                         <a href="{{ route('stock-management.index') }}" wire:navigate class="text-xs font-medium text-[#102F15] dark:text-[#D8CBB7] hover:underline shrink-0">
                             Semua menu

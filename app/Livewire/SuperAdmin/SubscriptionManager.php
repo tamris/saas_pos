@@ -2,9 +2,13 @@
 
 namespace App\Livewire\SuperAdmin;
 
+use App\Mail\SubscriptionInvoicePaidMail;
+use App\Models\PlatformBankAccount;
 use App\Models\Subscription;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -19,6 +23,93 @@ class SubscriptionManager extends Component
     public string $search = '';
 
     public string $statusFilter = '';
+
+    // Bank Account CRUD state
+    public bool $showBankModal = false;
+    public ?int $editingBankId = null;
+    public string $bank_name = '';
+    public string $account_number = '';
+    public string $account_name = '';
+    public bool $bank_is_active = true;
+    public ?int $deletingBankId = null;
+    public string $deletingBankLabel = '';
+
+    public function openCreateBank(): void
+    {
+        $this->reset(['editingBankId', 'bank_name', 'account_number', 'account_name']);
+        $this->bank_is_active = true;
+        $this->showBankModal = true;
+    }
+
+    public function openEditBank(int $id): void
+    {
+        $bank = PlatformBankAccount::findOrFail($id);
+        $this->editingBankId = $bank->id;
+        $this->bank_name = $bank->bank_name;
+        $this->account_number = $bank->account_number;
+        $this->account_name = $bank->account_name;
+        $this->bank_is_active = $bank->is_active;
+        $this->showBankModal = true;
+    }
+
+    public function saveBank(): void
+    {
+        $this->validate([
+            'bank_name' => 'required|string|max:60',
+            'account_number' => 'required|string|max:60',
+            'account_name' => 'required|string|max:120',
+            'bank_is_active' => 'boolean',
+        ], [
+            'bank_name.required' => 'Nama bank wajib diisi (contoh: BCA, Mandiri, BRI).',
+            'account_number.required' => 'Nomor rekening wajib diisi.',
+            'account_name.required' => 'Nama pemilik rekening wajib diisi.',
+        ]);
+
+        $bank = $this->editingBankId
+            ? PlatformBankAccount::findOrFail($this->editingBankId)
+            : new PlatformBankAccount();
+
+        $bank->fill([
+            'bank_name' => trim($this->bank_name),
+            'account_number' => trim($this->account_number),
+            'account_name' => trim($this->account_name),
+            'is_active' => $this->bank_is_active,
+        ]);
+        $bank->save();
+
+        $this->showBankModal = false;
+        session()->flash('status', "Rekening {$bank->bank_name} ({$bank->account_number}) berhasil disimpan.");
+    }
+
+    public function toggleBankActive(int $id): void
+    {
+        $bank = PlatformBankAccount::findOrFail($id);
+        $bank->update(['is_active' => !$bank->is_active]);
+    }
+
+    public function confirmDeleteBank(int $id): void
+    {
+        $bank = PlatformBankAccount::findOrFail($id);
+        $this->deletingBankId = $bank->id;
+        $this->deletingBankLabel = "{$bank->bank_name} - {$bank->account_number}";
+    }
+
+    public function cancelDeleteBank(): void
+    {
+        $this->reset(['deletingBankId', 'deletingBankLabel']);
+    }
+
+    public function deleteBank(): void
+    {
+        if (!$this->deletingBankId) {
+            return;
+        }
+        $bank = PlatformBankAccount::findOrFail($this->deletingBankId);
+        $label = "{$bank->bank_name} ({$bank->account_number})";
+        $bank->delete();
+        $this->reset(['deletingBankId', 'deletingBankLabel']);
+        session()->flash('status', "Rekening {$label} berhasil dihapus.");
+    }
 
     public function updatingSearch(): void
     {
@@ -59,7 +150,27 @@ class SubscriptionManager extends Component
             ]);
         });
 
-        session()->flash('status', "Pembayaran {$subscription->invoice_number} ({$tenant->name}) dikonfirmasi lunas.");
+        $subscription->refresh()->load(['tenant', 'plan']);
+
+        $recipientEmail = $tenant->owner_email
+            ?: $tenant->users()->where('role', 'owner')->value('email');
+
+        $mailNotice = '';
+        if ($recipientEmail) {
+            try {
+                Mail::to($recipientEmail)->send(new SubscriptionInvoicePaidMail($subscription));
+                $mailNotice = " Invoice lunas telah dikirim ke {$recipientEmail}.";
+            } catch (\Throwable $e) {
+                Log::error('Gagal mengirim email invoice langganan', [
+                    'subscription_id' => $subscription->id,
+                    'email' => $recipientEmail,
+                    'error' => $e->getMessage(),
+                ]);
+                $mailNotice = ' (Email invoice gagal dikirim, cek log SMTP).';
+            }
+        }
+
+        session()->flash('status', "Pembayaran {$subscription->invoice_number} ({$tenant->name}) dikonfirmasi lunas.{$mailNotice}");
     }
 
     public function reject(int $subscriptionId): void
@@ -92,7 +203,8 @@ class SubscriptionManager extends Component
         ];
 
         $totalRevenue = (float) Subscription::query()->where('status', 'paid')->sum('amount');
+        $bankAccounts = PlatformBankAccount::query()->orderBy('sort_order')->orderBy('id')->get();
 
-        return view('livewire.super-admin.subscription-manager', compact('subscriptions', 'counts', 'totalRevenue'));
+        return view('livewire.super-admin.subscription-manager', compact('subscriptions', 'counts', 'totalRevenue', 'bankAccounts'));
     }
 }
