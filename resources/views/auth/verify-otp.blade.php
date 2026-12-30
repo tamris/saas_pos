@@ -74,7 +74,7 @@
                 Tak Kasirin
             </a>
             <h1 class="mt-5 text-2xl font-extrabold tracking-tight text-[#141A18]">
-                Verifikasi Email <span class="font-serif-editorial italic font-normal text-[#102F15]">Anda.</span>
+                Verifikasi Email <span class="font-display font-extrabold text-[#102F15]">Anda.</span>
             </h1>
             <p class="mt-2 text-xs text-stone-500 leading-relaxed">
                 Masukkan 6 digit kode yang dikirim ke <strong class="text-stone-800">{{ $email }}</strong>

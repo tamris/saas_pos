@@ -11,7 +11,7 @@
                 Tak Kasirin
             </a>
             <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-[#141A18]">
-                Selamat datang <span class="font-serif-editorial italic font-normal text-[#102F15]">kembali.</span>
+                Selamat datang <span class="font-display font-extrabold text-[#102F15]">kembali.</span>
             </h1>
             <p class="mt-1.5 text-xs text-stone-500">Masuk ke Web Back Office outlet atau panel Super Admin.</p>
         </div>

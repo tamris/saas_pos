@@ -769,7 +769,7 @@
                                 <div class="text-[10.5px] space-y-0.5 my-1">
                                     <div class="flex justify-between">
                                         <span>No. Nota</span>
-                                        <span class="font-bold">NC-{{ date('ymd') }}-016</span>
+                                        <span class="font-bold">{{ current_tenant()?->invoicePrefix() ?? 'TK' }}-{{ date('ymd') }}-016</span>
                                     </div>
                                     <div class="flex justify-between">
                                         <span>Waktu</span>

@@ -3,21 +3,48 @@
 @section('title', 'Tak Kasirin - Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
 
 @section('content')
-<div class="min-h-screen flex flex-col">
+<div class="min-h-screen flex flex-col"
+     x-data="{
+         activeSection: '',
+         init() {
+             const ids = ['aplikasi', 'fitur', 'cara-kerja', 'harga'];
+             const onScroll = () => {
+                 const y = window.scrollY + 140;
+                 let current = '';
+                 for (const id of ids) {
+                     const el = document.getElementById(id);
+                     if (el && el.offsetTop <= y) current = id;
+                 }
+                 this.activeSection = current;
+             };
+             window.addEventListener('scroll', onScroll, { passive: true });
+             onScroll();
+         }
+     }">
 
-    {{-- Minimalist Top Navigation --}}
+    {{-- Minimalist Top Navigation with Active Tab Scrollspy --}}
     <header class="sticky top-0 z-40 bg-[#F7F7F5]/85 backdrop-blur-md border-b border-stone-200/80">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
             <a href="{{ route('landing') }}" class="flex items-center gap-2.5 group">
                 <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-8 h-8 rounded-lg object-cover">
-                <span class="font-bold text-[15px] tracking-tight text-[#141A18]">Tak Kasirin</span>
+                <span class="font-display font-bold text-[15px] tracking-tight text-[#141A18]">Tak Kasirin</span>
             </a>
 
-            <nav class="hidden md:flex items-center gap-8 text-[13px] font-medium text-stone-500">
-                <a href="#aplikasi" class="hover:text-[#141A18] transition-colors">Apps Kasir</a>
-                <a href="#fitur" class="hover:text-[#141A18] transition-colors">Back Office</a>
-                <a href="#cara-kerja" class="hover:text-[#141A18] transition-colors">Cara Kerja</a>
-                <a href="#harga" class="hover:text-[#141A18] transition-colors">Harga</a>
+            <nav class="hidden md:flex items-center gap-7 text-[13px] font-medium text-stone-500 h-full">
+                <a href="#aplikasi" @click="activeSection = 'aplikasi'"
+                   :class="activeSection === 'aplikasi' ? 'text-[#102F15] font-semibold border-[#102F15]' : 'border-transparent hover:text-[#141A18]'"
+                   class="inline-flex items-center h-full border-b-2 transition-colors">Apps Kasir</a>
+                <a href="#fitur" @click="activeSection = 'fitur'"
+                   :class="activeSection === 'fitur' ? 'text-[#102F15] font-semibold border-[#102F15]' : 'border-transparent hover:text-[#141A18]'"
+                   class="inline-flex items-center h-full border-b-2 transition-colors">Back Office</a>
+                <a href="#cara-kerja" @click="activeSection = 'cara-kerja'"
+                   :class="activeSection === 'cara-kerja' ? 'text-[#102F15] font-semibold border-[#102F15]' : 'border-transparent hover:text-[#141A18]'"
+                   class="inline-flex items-center h-full border-b-2 transition-colors">Cara Kerja</a>
+                <a href="#harga" @click="activeSection = 'harga'"
+                   :class="activeSection === 'harga' ? 'text-[#102F15] font-semibold border-[#102F15]' : 'border-transparent hover:text-[#141A18]'"
+                   class="inline-flex items-center h-full border-b-2 transition-colors">Harga</a>
+                <a href="{{ route('panduan') }}"
+                   class="inline-flex items-center h-full border-b-2 border-transparent hover:text-[#141A18] transition-colors">Panduan</a>
             </nav>
 
             <div class="flex items-center gap-3 text-[13px] font-semibold">
@@ -50,13 +77,12 @@
                 </div> -->
 
                 <h1 class="text-4xl sm:text-[52px] font-extrabold tracking-[-0.03em] text-[#141A18] leading-[1.08]">
-                    Kasir cepat, resep akurat, margin
-                    <span class="font-serif-editorial italic font-normal text-[#102F15] text-[46px] sm:text-[60px]">terkontrol.</span>
+                    Kasir cepat di tablet. Stok &amp; profit
+                    <span class="font-display font-extrabold text-[#102F15]">beres di web.</span>
                 </h1>
 
                 <p class="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-lg">
-                    Kebanyakan POS cuma mencatat omzet, lalu membiarkan owner menebak-nebak profit.
-                    <strong class="font-semibold text-[#141A18]">Tak Kasirin</strong> menghubungkan setiap pesanan di coffee shop maupun restoran langsung ke takaran bahan baku, HPP otomatis, kontrol shift, hingga laporan Telegram owner.
+                    Setiap pesanan di kasir langsung memotong stok bahan baku, menghitung HPP per menu, dan merapikan laporan shift. Dibuat praktis untuk kafe, kedai kopi, maupun restoran.
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
@@ -72,7 +98,7 @@
                 </div>
 
                 <p class="text-xs text-stone-500 pt-1">
-                    Tanpa kartu kredit &middot; Setup kurang dari 5 menit &middot; Data terisolasi per kafe
+                    Gratis 14 hari tanpa kartu kredit &middot; Setup 5 menit &middot; Siap pakai di tablet Android
                 </p>
             </div>
 
@@ -157,7 +183,7 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#D8CBB7]">Ekosistem Terpisah, Kerja Lebih Fokus</p>
                     <h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-tight">
                         Apps khusus kasir di meja bar.
-                        <span class="font-serif-editorial italic font-normal text-[#D8CBB7]">Web Back Office</span> khusus owner.
+                        <span class="font-display font-extrabold text-[#D8CBB7]">Web Back Office</span> khusus owner.
                     </h2>
                 </div>
                 <div class="lg:col-span-5 text-sm text-stone-400 leading-relaxed">
@@ -257,22 +283,22 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#102F15]">Dirancang dari Lantai Bar</p>
                 <h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18] leading-tight">
                     Semua yang dibutuhkan bisnis F&amp;B,
-                    <span class="font-serif-editorial italic font-normal text-[#102F15]">tanpa fitur pajangan.</span>
+                    <span class="font-display font-extrabold text-[#102F15]">tanpa fitur pajangan.</span>
                 </h2>
             </div>
 
-            <div class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-5">
+            <div class="mt-8 sm:mt-12 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
                 {{-- Bento 1 (Wide) --}}
-                <div class="md:col-span-7 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
+                <div class="md:col-span-7 p-5 sm:p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
                     <div>
                         <span class="text-[11px] font-mono text-stone-500">01 / INVENTORY &amp; HPP</span>
-                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Stok Bahan Baku Terpotong Otomatis per Gelas</h3>
-                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
-                            Atur resep menu, <em>prep recipe</em> (sirup/base racikan sendiri), hingga add-on espresso shot.
-                            Setiap kali kasir menekan bayar, gramasi biji kopi dan mililiter susu langsung berkurang dengan riwayat mutasi yang jelas.
+                        <h3 class="mt-2 text-lg sm:text-xl font-bold text-[#141A18]">Stok Bahan Baku Terpotong Otomatis per Porsi</h3>
+                        <p class="mt-2 text-[13px] sm:text-sm text-stone-600 leading-relaxed">
+                            Atur resep menu, <em>prep recipe</em> (sirup/base racikan sendiri), hingga add-on topping.
+                            Setiap kasir menyelesaikan pembayaran, gramasi dan mililiter bahan langsung berkurang dengan riwayat mutasi yang jelas.
                         </p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-stone-200/80 flex flex-wrap gap-2 text-xs font-medium text-stone-700">
+                    <div class="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-stone-200/80 flex flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium text-stone-700">
                         <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Resep per Menu</span>
                         <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Prep Recipe</span>
                         <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Overhead HPP %</span>
@@ -281,46 +307,46 @@
                 </div>
 
                 {{-- Bento 2 (Narrow Dark Pine) --}}
-                <div class="md:col-span-5 p-7 rounded-2xl bg-[#102F15] text-white flex flex-col justify-between">
+                <div class="md:col-span-5 p-5 sm:p-7 rounded-2xl bg-[#102F15] text-white flex flex-col justify-between">
                     <div>
                         <span class="text-[11px] font-mono text-[#D8CBB7]">02 / KONTROL KASIR &amp; MULTI-PRINTER</span>
-                        <h3 class="mt-2 text-xl font-bold">Shift Anti-Selisih &amp; Cetak Multi-Printer</h3>
-                        <p class="mt-2 text-sm text-stone-300 leading-relaxed">
+                        <h3 class="mt-2 text-lg sm:text-xl font-bold">Shift Anti-Selisih &amp; Cetak Multi-Printer</h3>
+                        <p class="mt-2 text-[13px] sm:text-sm text-stone-300 leading-relaxed">
                             Catat modal awal, arus kas, hingga tutup shift akurat. Sekali bayar, pesanan otomatis tercetak ke beberapa printer terpisah: Kasir, Station Bar, dan Station Dapur.
                         </p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
+                    <div class="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-white/15 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
                         <span class="text-stone-300">Bluetooth / LAN / USB Thermal</span>
-                        <span class="font-semibold text-[#D8CBB7]">Multi-Station</span>
+                        <span class="font-semibold text-[#D8CBB7] shrink-0">Multi-Station</span>
                     </div>
                 </div>
 
                 {{-- Bento 3 (Narrow: Offline-First & Auto-Sync) --}}
-                <div class="md:col-span-5 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
+                <div class="md:col-span-5 p-5 sm:p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
                     <div>
                         <span class="text-[11px] font-mono text-stone-500">03 / OFFLINE-FIRST SYNC</span>
-                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Internet Mati, Kasir Tetap Jalan Normal</h3>
-                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
-                            Wi-Fi kafe putus saat jam ramai? Semua transaksi tetap bisa diproses dan tersimpan aman di penyimpanan lokal tablet. Begitu internet kembali aktif, seluruh data otomatis tersinkronisasi ke Web Back Office.
+                        <h3 class="mt-2 text-lg sm:text-xl font-bold text-[#141A18]">Internet Mati, Kasir Tetap Jalan Normal</h3>
+                        <p class="mt-2 text-[13px] sm:text-sm text-stone-600 leading-relaxed">
+                            Wi-Fi outlet putus saat jam ramai? Semua transaksi tetap bisa diproses dan tersimpan aman di penyimpanan lokal tablet. Begitu internet kembali aktif, seluruh data otomatis tersinkron ke Web Back Office.
                         </p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-stone-200/80 flex items-center justify-between text-xs font-medium text-stone-700">
+                    <div class="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-stone-200/80 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-stone-700">
                         <span>Simpan Lokal &rarr; Auto-Sync</span>
-                        <span class="text-emerald-700 font-semibold">Zero Data Loss</span>
+                        <span class="text-emerald-700 font-semibold shrink-0">Zero Data Loss</span>
                     </div>
                 </div>
 
                 {{-- Bento 4 (Wide) --}}
-                <div class="md:col-span-7 p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
+                <div class="md:col-span-7 p-5 sm:p-7 rounded-2xl bg-[#F7F7F5] border border-stone-200/80 flex flex-col justify-between">
                     <div>
                         <span class="text-[11px] font-mono text-stone-500">04 / OWNER MONITORING &amp; LOYALTI</span>
-                        <h3 class="mt-2 text-xl font-bold text-[#141A18]">Pantau dari Telegram, Jaga Pelanggan Tetap Kembali</h3>
-                        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
-                            Tidak perlu nongkrong di kafe seharian. Terima laporan omzet &amp; tutup shift langsung di Telegram pribadi owner,
+                        <h3 class="mt-2 text-lg sm:text-xl font-bold text-[#141A18]">Pantau dari Telegram, Jaga Pelanggan Tetap Kembali</h3>
+                        <p class="mt-2 text-[13px] sm:text-sm text-stone-600 leading-relaxed">
+                            Tidak perlu berjaga di outlet seharian. Terima laporan omzet &amp; tutup shift langsung di Telegram pribadi owner,
                             sambil kumpulkan poin loyalti pelanggan otomatis setiap transaksi.
                         </p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-stone-200/80 flex flex-wrap gap-2 text-xs font-medium text-stone-700">
+                    <div class="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-stone-200/80 flex flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium text-stone-700">
                         <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Bot Telegram Owner</span>
                         <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Poin Membership</span>
                         <span class="px-2.5 py-1 rounded-md bg-white border border-stone-200">Export Laporan Excel</span>
@@ -361,7 +387,7 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#102F15]">Harga Transparan</p>
                     <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#141A18]">
                         Mulai gratis, bayar saat
-                        <span class="font-serif-editorial italic font-normal text-[#102F15]">usaha bertumbuh.</span>
+                        <span class="font-display font-extrabold text-[#102F15]">usaha bertumbuh.</span>
                     </h2>
                 </div>
 
@@ -463,6 +489,22 @@
                     </div>
                 @endforeach
             </div>
+
+            {{-- Custom App / White-Label Strip --}}
+            <div class="mt-8 p-5 sm:p-6 rounded-2xl bg-[#F7F7F5] border border-stone-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1 max-w-xl">
+                    <div class="text-sm font-bold text-[#141A18]">Butuh Aplikasi Custom atau White-Label?</div>
+                    <p class="text-xs sm:text-[13px] text-stone-600 leading-relaxed">
+                        Ingin fitur khusus, integrasi sistem internal, atau aplikasi kasir dengan nama &amp; logo brand Anda sendiri? Konsultasikan kebutuhan Anda langsung bersama tim kami.
+                    </p>
+                </div>
+                <a href="https://wa.me/6287869012392?text={{ urlencode('Halo Tim Tak Kasirin, saya ingin konsultasi mengenai pembuatan aplikasi kasir custom / white-label.') }}"
+                   target="_blank"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300/90 text-[#141A18] text-xs font-semibold transition-colors shrink-0">
+                    <svg class="w-4 h-4 text-[#25D366] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.016c0 1.766.462 3.49 1.338 5.01L2 22l5.098-1.336a9.97 9.97 0 004.933 1.298h.004c5.522 0 10.015-4.492 10.015-10.016 0-2.676-1.042-5.192-2.934-7.084A9.95 9.95 0 0012.031 2zm5.854 14.13c-.246.692-1.434 1.324-1.98 1.404-.506.074-1.148.106-1.852-.118-.428-.136-.978-.318-1.682-.622-2.96-1.278-4.894-4.262-5.042-4.46-.148-.198-1.204-1.602-1.204-3.056s.762-2.168 1.032-2.464c.27-.296.59-.37.786-.37.198 0 .394.002.566.01.182.008.426-.07.666.508.246.592.838 2.044.912 2.192.074.148.124.32.024.518-.098.198-.148.32-.296.492-.148.172-.31.384-.442.516-.148.148-.302.308-.13.604.172.296.766 1.264 1.644 2.048 1.13 1.008 2.082 1.32 2.378 1.468.296.148.468.124.64-.074.172-.198.738-.862.936-1.158.198-.296.394-.246.664-.148.27.098 1.722.812 2.018.96.296.148.492.222.566.344.074.124.074.716-.172 1.408z"/></svg>
+                    <span>Diskusi via WhatsApp</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -473,15 +515,15 @@
                 <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D8CBB7]">Mulai Sekarang</p>
                 <h2 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-tight max-w-2xl mx-auto">
                     Siap rapikan operasional coffee shop &amp; resto Anda
-                    <span class="font-serif-editorial italic font-normal text-[#D8CBB7]">hari ini?</span>
+                    <span class="font-display font-extrabold text-[#D8CBB7]">hari ini?</span>
                 </h2>
                 <p class="mt-4 text-sm sm:text-[15px] text-stone-300 max-w-lg mx-auto leading-relaxed">
-                    Coba langsung Apps Kasir Offline-First, cetak multi-printer, Web Back Office, resep, dan HPP selama 14 hari gratis.
+                    Coba langsung Apps Kasir Offline-First,  cetak multi-printer, Web Back Office, resep, dan HPP selama 14 hari gratis.
                 </p>
                 <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <a href="{{ route('register') }}"
                        class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#D8CBB7] hover:bg-white text-[#0D1A0F] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2">
-                        <span>Buat Akun Kafe Gratis</span>
+                        <span>Buat Akun Usaha Gratis</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
                     </a>
                     <a href="{{ route('login') }}"
@@ -493,14 +535,65 @@
         </div>
     </section>
 
-    {{-- Clean Footer --}}
-    <footer class="mt-auto py-8 bg-white border-t border-stone-200/80 text-xs text-stone-500">
-        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-            <div class="flex items-center gap-2">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-6 h-6 rounded-md object-cover">
-                <span class="font-semibold text-[#141A18]">Tak Kasirin</span>
+    {{-- Structured Editorial Footer --}}
+    <footer class="mt-auto bg-white border-t border-stone-200/80 text-xs text-stone-500">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div class="md:col-span-5 space-y-3">
+                <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
+                    <img src="{{ asset('images/logo-icon.png') }}" alt="Tak Kasirin" class="w-7 h-7 rounded-lg object-cover">
+                    <span class="font-display font-bold text-base text-[#141A18]">Tak Kasirin</span>
+                </a>
+                <p class="text-xs text-stone-500 leading-relaxed max-w-xs">
+                    Sistem kasir tablet offline-first &amp; Web Back Office untuk membantu operasional kafe, kedai kopi, dan restoran di Indonesia.
+                </p>
             </div>
-            <p class="leading-relaxed">&copy; {{ date('Y') }} Tak Kasirin. Dibangun khusus untuk Coffee Shop &amp; F&amp;B Indonesia.</p>
+
+            <div class="md:col-span-3 space-y-3">
+                <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-stone-400">Produk</div>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#aplikasi" class="hover:text-[#102F15] transition-colors">Apps Kasir Android</a></li>
+                    <li><a href="#fitur" class="hover:text-[#102F15] transition-colors">Back Office &amp; HPP</a></li>
+                    <li><a href="#harga" class="hover:text-[#102F15] transition-colors">Paket &amp; Harga</a></li>
+                    <li><a href="{{ route('panduan') }}" class="hover:text-[#102F15] transition-colors">Panduan Penggunaan</a></li>
+                </ul>
+            </div>
+
+            <div class="md:col-span-4 space-y-3">
+                <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-stone-400">Hubungi Kami</div>
+                <ul class="space-y-2.5 text-xs">
+                    <li>
+                        <a href="https://wa.me/6287869012392?text={{ urlencode('Halo Tim Tak Kasirin, saya ingin bertanya tentang aplikasi kasir Tak Kasirin.') }}"
+                           target="_blank"
+                           class="inline-flex items-center gap-2 text-stone-600 hover:text-[#102F15] font-medium transition-colors">
+                            <svg class="w-4 h-4 text-[#25D366] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.016c0 1.766.462 3.49 1.338 5.01L2 22l5.098-1.336a9.97 9.97 0 004.933 1.298h.004c5.522 0 10.015-4.492 10.015-10.016 0-2.676-1.042-5.192-2.934-7.084A9.95 9.95 0 0012.031 2zm5.854 14.13c-.246.692-1.434 1.324-1.98 1.404-.506.074-1.148.106-1.852-.118-.428-.136-.978-.318-1.682-.622-2.96-1.278-4.894-4.262-5.042-4.46-.148-.198-1.204-1.602-1.204-3.056s.762-2.168 1.032-2.464c.27-.296.59-.37.786-.37.198 0 .394.002.566.01.182.008.426-.07.666.508.246.592.838 2.044.912 2.192.074.148.124.32.024.518-.098.198-.148.32-.296.492-.148.172-.31.384-.442.516-.148.148-.302.308-.13.604.172.296.766 1.264 1.644 2.048 1.13 1.008 2.082 1.32 2.378 1.468.296.148.468.124.64-.074.172-.198.738-.862.936-1.158.198-.296.394-.246.664-.148.27.098 1.722.812 2.018.96.296.148.492.222.566.344.074.124.074.716-.172 1.408z"/></svg>
+                            <span class="tabular-nums text-[#141A18]">0878-6901-2392</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=takkasirin.official@gmail.com&su={{ urlencode('Pertanyaan tentang Tak Kasirin') }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 text-stone-600 hover:text-[#102F15] font-medium transition-colors">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" opacity="0"/>
+                                <path fill="#EA4335" d="M20 18h-2V9.25L12 13 6 9.25V18H4V6h1.2L12 10.25 18.8 6H20v12z"/>
+                                <path fill="#34A853" d="M18 18h2V6h-1.2L18 6.5V18z"/>
+                                <path fill="#4285F4" d="M4 18h2V6.5L5.2 6H4v12z"/>
+                                <path fill="#FBBC05" d="M18 9.25V6.5L18.8 6H20v2.25l-2 1z"/>
+                                <path fill="#C5221F" d="M4 8.25V6h1.2l.8.5v2.75l-2-1z"/>
+                            </svg>
+                            <span class="text-[#141A18]">takkasirin.official@gmail.com</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-stone-200/70">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400">
+                <p>&copy; {{ date('Y') }} Tak Kasirin. Seluruh hak cipta dilindungi.</p>
+                <p>Dibangun untuk Usaha F&amp;B Indonesia</p>
+            </div>
         </div>
     </footer>
 

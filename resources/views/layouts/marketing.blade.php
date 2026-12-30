@@ -7,14 +7,15 @@
     <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                        sans: ['IBM Plex Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['Bricolage Grotesque', 'system-ui', '-apple-system', 'sans-serif'],
                     },
                     colors: {
                         pine: { DEFAULT: '#102F15', hover: '#194320', soft: '#EBF2EC' },
@@ -27,8 +28,8 @@
     @livewireStyles
     <style>
         [x-cloak] { display: none !important; }
-        body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-        .font-serif-editorial { font-family: 'Instrument Serif', Georgia, serif; }
+        body { font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif; }
+        h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif; }
     </style>
 </head>
 <body class="bg-[#F7F7F5] text-[#141A18] antialiased selection:bg-[#102F15] selection:text-[#D8CBB7]">

@@ -48,7 +48,7 @@
         <div class="w-full max-w-[460px]">
             <div class="mb-7">
                 <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#141A18] leading-tight">
-                    Daftarkan Usaha F&amp;B <span class="font-serif-editorial italic font-normal text-[#102F15]">Anda.</span>
+                    Daftarkan Usaha F&amp;B <span class="font-display font-extrabold text-[#102F15]">Anda.</span>
                 </h1>
                 <p class="mt-2 text-xs sm:text-[13px] text-stone-500 leading-relaxed">
                     Isi detail singkat di bawah ini. Kami akan mengirim kode OTP 6 digit ke email Anda untuk mengaktifkan akun.

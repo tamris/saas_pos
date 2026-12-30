@@ -11,7 +11,7 @@
                 Tak Kasirin
             </a>
             <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-[#141A18]">
-                Lupa Password <span class="font-serif-editorial italic font-normal text-[#102F15]">Anda?</span>
+                Lupa Password <span class="font-display font-extrabold text-[#102F15]">Anda?</span>
             </h1>
             <p class="mt-1.5 text-xs text-stone-500 leading-relaxed">
                 Masukkan email terdaftar Anda. Kami akan mengirimkan kode OTP 6 digit untuk mengatur ulang password.

@@ -246,6 +246,13 @@
                 @endif
                 @endif
 
+                <a href="{{ route('panduan') }}" target="_blank"
+                    @mouseenter="showTip($el, 'Panduan Penggunaan')" @mouseleave="hideTip()"
+                    class="{{ $linkBase }} {{ $linkIdle }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path></svg>
+                    <span class="sidebar-label truncate">Panduan</span>
+                </a>
+
                 @if(false && $tenant)
                 <a href="{{ route('self-order.menu', ['tenant' => $tenant->slug]) }}" target="_blank"
                     @mouseenter="showTip($el, 'Self-Order Publik')" @mouseleave="hideTip()"

@@ -74,7 +74,7 @@
                 Tak Kasirin
             </a>
             <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-[#141A18]">
-                Atur Password <span class="font-serif-editorial italic font-normal text-[#102F15]">Baru.</span>
+                Atur Password <span class="font-display font-extrabold text-[#102F15]">Baru.</span>
             </h1>
             <p class="mt-2 text-xs text-stone-500 leading-relaxed">
                 Masukkan kode OTP 6 digit yang dikirim ke <strong class="text-stone-800">{{ $email }}</strong>

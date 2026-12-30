@@ -6,20 +6,12 @@
 
         <main class="p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5 flex-1">
 
-            {{-- TOP PERIOD BAR + COMPACT ONBOARDING TRIGGER --}}
-            <div x-data="{ showSetupModal: false }" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+            {{-- TOP PERIOD BAR --}}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
                     <span class="font-medium text-stone-700 dark:text-stone-200">{{ $periodTitle }}</span>
                     <span class="text-stone-300 dark:text-stone-700">&middot;</span>
                     <span>{{ $periodRangeLabel }}</span>
-
-                    @if (!empty($onboardingSteps) && $onboardingCompleted < $onboardingTotal)
-                        <button type="button" @click="showSetupModal = true"
-                                class="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF2EC] dark:bg-white/10 text-[#102F15] dark:text-[#D8CBB7] hover:opacity-90 text-[11px] font-semibold transition cursor-pointer">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Panduan Setup ({{ $onboardingCompleted }}/{{ $onboardingTotal }})</span>
-                        </button>
-                    @endif
                 </div>
 
                 <div class="inline-flex items-center self-start sm:self-auto bg-white dark:bg-[#141A18] p-1 rounded-xl border border-stone-200/80 dark:border-white/10 gap-0.5"
@@ -41,72 +33,6 @@
                         </button>
                     @endforeach
                 </div>
-
-                {{-- Modal Panduan Setup (Tidak bikin Dashboard berantakan) --}}
-                @if (!empty($onboardingSteps) && $onboardingCompleted < $onboardingTotal)
-                    <template x-teleport="body">
-                        <div x-show="showSetupModal"
-                             x-cloak
-                             @keydown.escape.window="showSetupModal = false"
-                             class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
-                            <div @click.outside="showSetupModal = false"
-                                 class="w-full max-w-lg bg-white dark:bg-[#141A18] rounded-2xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden">
-                                <div class="px-5 py-4 border-b border-stone-100 dark:border-white/[0.06] flex items-center justify-between gap-3">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <h2 class="text-sm font-bold text-stone-900 dark:text-white">Panduan Siapkan Outlet</h2>
-                                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#EBF2EC] dark:bg-white/10 text-[#102F15] dark:text-[#D8CBB7] tabular-nums">
-                                                {{ $onboardingCompleted }}/{{ $onboardingTotal }} selesai
-                                            </span>
-                                        </div>
-                                        <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Selesaikan langkah berikut agar outlet siap menerima transaksi.</p>
-                                    </div>
-                                    <button type="button" @click="showSetupModal = false"
-                                            class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition cursor-pointer">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                    </button>
-                                </div>
-
-                                <div class="h-1 bg-stone-100 dark:bg-white/5">
-                                    <div class="h-full bg-[#102F15] dark:bg-[#D8CBB7] transition-all duration-300"
-                                         style="width: {{ $onboardingTotal > 0 ? round(($onboardingCompleted / $onboardingTotal) * 100) : 0 }}%"></div>
-                                </div>
-
-                                <div class="divide-y divide-stone-100 dark:divide-white/[0.06]">
-                                    @foreach ($onboardingSteps as $idx => $step)
-                                        <div class="px-5 py-3.5 flex items-center justify-between gap-4 {{ $step['done'] ? 'opacity-60' : '' }}">
-                                            <div class="flex items-start gap-3 min-w-0">
-                                                @if ($step['done'])
-                                                    <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                                                    </span>
-                                                @else
-                                                    <span class="mt-0.5 w-5 h-5 rounded-full border border-stone-300 dark:border-white/20 text-[11px] font-semibold text-stone-500 dark:text-stone-400 flex items-center justify-center shrink-0 tabular-nums">
-                                                        {{ $idx + 1 }}
-                                                    </span>
-                                                @endif
-                                                <div class="min-w-0">
-                                                    <div class="text-xs font-semibold {{ $step['done'] ? 'line-through text-stone-500 dark:text-stone-400' : 'text-stone-900 dark:text-white' }}">
-                                                        {{ $step['title'] }}
-                                                    </div>
-                                                    <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">{{ $step['desc'] }}</p>
-                                                </div>
-                                            </div>
-                                            @if (!$step['done'])
-                                                <a href="{{ $step['url'] }}"
-                                                   class="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/5 hover:bg-[#102F15] hover:text-white hover:border-[#102F15] dark:hover:bg-[#D8CBB7] dark:hover:text-[#0D1A0F] dark:hover:border-[#D8CBB7] text-stone-700 dark:text-stone-200 text-xs font-semibold transition shrink-0">
-                                                    {{ $step['cta'] }}
-                                                </a>
-                                            @else
-                                                <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">Selesai</span>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-                @endif
             </div>
 
             {{-- ROW 1: KPI METRICS --}}

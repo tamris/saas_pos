@@ -40,6 +40,9 @@ Route::get('/', function () {
 Route::get('/download/pos-apk', [AppReleaseController::class, 'download'])
     ->name('app.download-apk');
 
+// 1C. Public Manual Book / Panduan Penggunaan
+Route::view('/panduan', 'marketing.panduan')->name('panduan');
+
 // 2. Auth & Onboarding Tenant
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

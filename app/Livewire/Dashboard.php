@@ -312,91 +312,9 @@ class Dashboard extends Component
             }
         }
 
-        $onboardingSteps = $this->buildOnboardingSteps();
-        $onboardingCompleted = collect($onboardingSteps)->where('done', true)->count();
-        $onboardingTotal = count($onboardingSteps);
-
         return view('livewire.dashboard', [
             'chartLabels' => $chartLabels,
             'chartData' => $chartData,
-            'onboardingSteps' => $onboardingSteps,
-            'onboardingCompleted' => $onboardingCompleted,
-            'onboardingTotal' => $onboardingTotal,
         ]);
-    }
-
-    private function buildOnboardingSteps(): array
-    {
-        $tenant = current_tenant();
-        if (! $tenant) {
-            return [];
-        }
-
-        $setting = Setting::first();
-        $hasStoreProfile = filled($setting?->shop_name) && filled($setting?->address) && $setting->address !== '-';
-        $hasProduct = Product::query()->exists();
-        $hasCashier = User::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('role', 'cashier')
-            ->exists();
-        $tenantUserIds = User::query()
-            ->where('tenant_id', $tenant->id)
-            ->pluck('id');
-        $hasLoggedInPosApp = DB::table('personal_access_tokens')
-            ->where('tokenable_type', User::class)
-            ->whereIn('tokenable_id', $tenantUserIds)
-            ->exists();
-        $hasTransaction = Transaction::query()->where('status', 'completed')->exists();
-        $hasConnectedPosApp = $hasLoggedInPosApp || $hasTransaction;
-
-        $steps = [
-            [
-                'key' => 'store',
-                'title' => 'Lengkapi Identitas & Struk Outlet',
-                'desc' => 'Atur nama outlet, alamat, dan logo struk thermal.',
-                'done' => $hasStoreProfile,
-                'url' => route('settings.index'),
-                'cta' => 'Atur Toko',
-            ],
-            [
-                'key' => 'product',
-                'title' => 'Tambahkan Menu Pertama',
-                'desc' => 'Buat kategori lalu input daftar menu dan harga jual.',
-                'done' => $hasProduct,
-                'url' => route('products.index'),
-                'cta' => 'Tambah Menu',
-            ],
-            [
-                'key' => 'cashier',
-                'title' => 'Buat Akun & PIN Kasir',
-                'desc' => 'Tambahkan akun staf kasir dan PIN 6 digit untuk login di tablet.',
-                'done' => $hasCashier,
-                'url' => route('users.index'),
-                'cta' => 'Tambah Kasir',
-            ],
-        ];
-
-        if ($tenant->hasFeature('inventory_hpp')) {
-            $hasIngredient = Ingredient::query()->exists();
-            $steps[] = [
-                'key' => 'hpp',
-                'title' => 'Input Bahan Baku & Resep HPP',
-                'desc' => 'Input bahan baku & harga beli dulu, lalu hubungkan ke resep di Menu Produk.',
-                'done' => $hasIngredient,
-                'url' => route('ingredients.index'),
-                'cta' => 'Atur Bahan',
-            ];
-        }
-
-        $steps[] = [
-            'key' => 'pos_app',
-            'title' => 'Hubungkan Apps Kasir Android',
-            'desc' => 'Scan QR APK di Pengaturan Toko, masukkan Kode Outlet, lalu login PIN kasir di tablet.',
-            'done' => $hasConnectedPosApp,
-            'url' => route('settings.index'),
-            'cta' => 'Lihat QR APK',
-        ];
-
-        return $steps;
     }
 }
