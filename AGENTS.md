@@ -45,3 +45,15 @@ Aplikasi ini menggunakan **Single-Database Multi-Tenancy** (`tenant_id`). Keboco
 ## 4. Batasan Scope
 - Fokus fase awal adalah **Landing Page SaaS**, **Super Admin**, **Auth & Onboarding Tenant**, dan **Core POS + Inventory + HPP + Self-Order**.
 - **Jangan** membuat custom landing page per coffee shop; halaman publik untuk coffee shop di fase awal hanya **Menu Digital / Self-Order** berbasis template standar.
+
+
+## Security & Production Readiness Rules (WAJIB)
+Sebelum menganggap perubahan kode selesai, wajib lakukan self-audit dengan aturan berikut:
+
+1. **Zero Hardcoded Secrets:** Dilarang keras menaruh API key, token, password, atau connection string di dalam kode. Gunakan environment variables dan pastikan `.env` masuk di `.gitignore`.
+2. **Input Validation & Parameterized Queries:** Semua input dari user/API wajib divalidasi (schema validation). Dilarang menyusun query database dengan string concatenation—wajib pakai ORM atau parameterized queries untuk mencegah SQL/NoSQL injection.
+3. **Auth & Authorization (IDOR Check):** Setiap endpoint yang mengakses/mengubah data sensitif wajib memverifikasi autentikasi dan kepemilikan resource (jangan hanya cek login, cek juga apakah user berhak atas ID data tersebut).
+4. **Dependency Supply Chain:** Jangan menginstal package baru tanpa memverifikasi nama resminya (cegah hallucinated packages / typosquatting) dan jalankan audit kerentanan (`npm audit` / `pip-audit` / `flutter pub outdated`).
+5. **Safe Error Handling:** Jangan pernah mengirim raw stack trace, struktur database, atau pesan error internal ke response API production.
+6. **File & Path Traversal:** Jika memproses file upload atau path dari user, sanitasi nama file, batasi ukuran/tipe MIME, dan pastikan path tetap di dalam direktori yang diizinkan.
+7. **Rate Limiting & Resource Exhaustion:** Terapkan rate limiting pada endpoint yang sensitif (login, reset password, API key request) untuk mencegah abuse.

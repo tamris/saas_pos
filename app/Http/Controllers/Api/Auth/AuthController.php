@@ -110,11 +110,15 @@ class AuthController extends Controller
             if ($storedPin === '') {
                 return false;
             }
-            if (Hash::check($pin, $storedPin)) {
+            $isHashed = str_starts_with($storedPin, '$2y$')
+                || str_starts_with($storedPin, '$2a$')
+                || str_starts_with($storedPin, '$2b$')
+                || str_starts_with($storedPin, '$argon2');
+            if ($isHashed && Hash::check($pin, $storedPin)) {
                 return true;
             }
             // Backward-compatible fallback for legacy plaintext PINs -> auto-upgrade to hash
-            if (strlen($storedPin) === 6 && hash_equals($storedPin, $pin)) {
+            if (! $isHashed && strlen($storedPin) === 6 && hash_equals($storedPin, $pin)) {
                 $candidate->forceFill(['pin' => Hash::make($pin)])->save();
                 return true;
             }
