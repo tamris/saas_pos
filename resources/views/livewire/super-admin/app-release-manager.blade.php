@@ -175,13 +175,90 @@
                             @error('download_url') <p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p> @enderror
                         </div>
                     @else
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">File APK (.apk, maks 150 MB)</label>
-                            <input type="file" wire:model="apkFile" accept=".apk,application/vnd.android.package-archive"
-                                   class="w-full text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-100 dark:file:bg-white/10 file:text-stone-700 dark:file:text-stone-200">
-                            <div wire:loading wire:target="apkFile" class="text-[11px] text-stone-500 mt-1">Mengunggah file APK...</div>
-                            @error('apkFile') <p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
+                        @if(\App\Services\CloudflareR2Service::class && app(\App\Services\CloudflareR2Service::class)->isConfigured())
+                            <div x-data="{
+                                uploading: false,
+                                progress: 0,
+                                errorMsg: '',
+                                uploadedName: '',
+                                uploadedSizeMb: '',
+                                async uploadToR2(event) {
+                                    const file = event.target.files[0];
+                                    if (!file) return;
+                                    this.errorMsg = '';
+                                    this.uploading = true;
+                                    this.progress = 0;
+                                    this.uploadedName = file.name;
+                                    this.uploadedSizeMb = (file.size / 1048576).toFixed(2);
+                                    try {
+                                        const res = await $wire.generateR2PresignedUrl();
+                                        if (res.error) {
+                                            this.errorMsg = res.error;
+                                            this.uploading = false;
+                                            return;
+                                        }
+                                        await new Promise((resolve, reject) => {
+                                            const xhr = new XMLHttpRequest();
+                                            xhr.open('PUT', res.upload_url, true);
+                                            xhr.upload.onprogress = (e) => {
+                                                if (e.lengthComputable) {
+                                                    this.progress = Math.round((e.loaded / e.total) * 100);
+                                                }
+                                            };
+                                            xhr.onload = () => {
+                                                if (xhr.status >= 200 && xhr.status < 300) {
+                                                    resolve();
+                                                } else {
+                                                    reject(new Error('Upload ke R2 gagal (HTTP ' + xhr.status + '). Pastikan CORS bucket R2 sudah mengizinkan PUT dari domain ini.'));
+                                                }
+                                            };
+                                            xhr.onerror = () => reject(new Error('Gagal terhubung ke Cloudflare R2. Cek aturan CORS di bucket R2 Anda.'));
+                                            xhr.send(file);
+                                        });
+                                        $wire.set('r2PublicUrl', res.public_url);
+                                        $wire.set('r2FileSize', file.size);
+                                        this.progress = 100;
+                                    } catch (err) {
+                                        this.errorMsg = err.message || 'Upload ke Cloudflare R2 gagal.';
+                                    } finally {
+                                        this.uploading = false;
+                                    }
+                                }
+                            }">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">Upload Langsung ke Cloudflare R2 (.apk)</label>
+                                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">R2 Aktif</span>
+                                </div>
+                                <input type="file" @change="uploadToR2($event)" accept=".apk,application/vnd.android.package-archive"
+                                       class="w-full text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-100 dark:file:bg-white/10 file:text-stone-700 dark:file:text-stone-200 cursor-pointer">
+
+                                <div x-show="uploading" x-cloak class="mt-2.5 space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
+                                        <span>Mengunggah ke Cloudflare R2...</span>
+                                        <span class="font-mono font-semibold" x-text="progress + '%'"></span>
+                                    </div>
+                                    <div class="h-1.5 w-full rounded-full bg-stone-200 dark:bg-white/10 overflow-hidden">
+                                        <div class="h-full bg-[#102F15] dark:bg-[#D8CBB7] transition-all duration-150" :style="'width: ' + progress + '%'"></div>
+                                    </div>
+                                </div>
+
+                                <div x-show="!uploading && progress === 100 && !errorMsg" x-cloak class="mt-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-300">
+                                    Berhasil diunggah ke R2 (<span x-text="uploadedName"></span> &middot; <span x-text="uploadedSizeMb"></span> MB). Klik <strong>Simpan Rilis</strong>.
+                                </div>
+
+                                <p x-show="errorMsg" x-cloak class="text-[11px] text-rose-500 mt-1.5" x-text="errorMsg"></p>
+                                @error('r2PublicUrl') <p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        @else
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">File APK (.apk, maks 150 MB)</label>
+                                <input type="file" wire:model="apkFile" accept=".apk,application/vnd.android.package-archive"
+                                       class="w-full text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-100 dark:file:bg-white/10 file:text-stone-700 dark:file:text-stone-200">
+                                <div wire:loading wire:target="apkFile" class="text-[11px] text-stone-500 mt-1">Mengunggah file APK...</div>
+                                <p class="text-[11px] text-stone-400 mt-1">Tip: Isi variabel <code class="font-mono">R2_*</code> di <code class="font-mono">.env</code> untuk upload langsung ke Cloudflare R2 tanpa batas ukuran PHP.</p>
+                                @error('apkFile') <p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        @endif
                     @endif
 
                     <div>
