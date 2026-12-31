@@ -78,7 +78,7 @@ Route::prefix('admin')
 
 // 4A. Tenant Billing (accessible even if expired/suspended so owner can renew)
 Route::prefix('app')
-    ->middleware(['auth', 'tenant.auth'])
+    ->middleware(['auth', 'tenant.auth', 'tenant.owner'])
     ->group(function () {
         Route::get('/billing', BillingIndex::class)->name('app.billing');
     });
@@ -94,16 +94,20 @@ Route::prefix('app')
         Route::get('/shifts', ShiftIndex::class)->name('shifts.index');
         Route::get('/products', ProductIndex::class)->name('products.index');
         Route::get('/categories', CategoryIndex::class)->name('categories.index');
-        Route::get('/addons', AddonIndex::class)->middleware('tenant.feature:inventory_hpp')->name('addons.index');
-        Route::get('/ingredients', IngredientIndex::class)->middleware('tenant.feature:inventory_hpp')->name('ingredients.index');
-        Route::get('/hpp', HppIndex::class)->middleware('tenant.feature:inventory_hpp')->name('hpp.index');
-        Route::get('/analytics', AnalyticsIndex::class)->name('analytics.index');
-        Route::get('/reports', ReportIndex::class)->name('reports.index');
-        Route::get('/stock-management', StockIndex::class)->name('stock-management.index');
-        Route::get('/cash-flow', CashFlowIndex::class)->name('cash-flow.index');
         Route::get('/customers', CustomerManager::class)->middleware('tenant.feature:loyalty')->name('customers.index');
-        Route::get('/users', UserIndex::class)->name('users.index');
-        Route::get('/settings', SettingIndex::class)->name('settings.index');
+
+        // Owner / Admin-only Back Office routes (RBAC)
+        Route::middleware(['tenant.owner'])->group(function () {
+            Route::get('/addons', AddonIndex::class)->middleware('tenant.feature:inventory_hpp')->name('addons.index');
+            Route::get('/ingredients', IngredientIndex::class)->middleware('tenant.feature:inventory_hpp')->name('ingredients.index');
+            Route::get('/hpp', HppIndex::class)->middleware('tenant.feature:inventory_hpp')->name('hpp.index');
+            Route::get('/analytics', AnalyticsIndex::class)->name('analytics.index');
+            Route::get('/reports', ReportIndex::class)->name('reports.index');
+            Route::get('/stock-management', StockIndex::class)->name('stock-management.index');
+            Route::get('/cash-flow', CashFlowIndex::class)->name('cash-flow.index');
+            Route::get('/users', UserIndex::class)->name('users.index');
+            Route::get('/settings', SettingIndex::class)->name('settings.index');
+        });
 
         // Alias routes for backward compatibility
         Route::get('/pos-alias', fn () => redirect()->route('pos.index'))->name('app.pos');

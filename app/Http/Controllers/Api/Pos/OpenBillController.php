@@ -166,9 +166,9 @@ class OpenBillController extends Controller
 
             'customer_phone' => 'nullable|string|max:30',
 
-            'discount_percent' => 'nullable|numeric|min:0',
+            'discount_percent' => 'nullable|numeric|min:0|max:100',
 
-            'tax_percent' => 'nullable|numeric|min:0',
+            'tax_percent' => 'nullable|numeric|min:0|max:100',
 
             'items' => 'required|array|min:1',
 
@@ -261,12 +261,71 @@ class OpenBillController extends Controller
 
             $openBillId = $request->input('open_bill_id');
 
+            // Pre-fetch products & addons authoritatively from DB to prevent client-side price tampering
+            $productIds = array_values(array_unique(array_column($items, 'id')));
+            $productsMap = Product::whereIn('id', $productIds)->get(['id', 'price', 'harga_beli'])->keyBy('id');
+
+            $allAddonIds = [];
+            foreach ($items as $item) {
+                if (!empty($item['addons'])) {
+                    foreach ($item['addons'] as $a) {
+                        if (isset($a['id'])) {
+                            $allAddonIds[] = (int) $a['id'];
+                        }
+                    }
+                }
+            }
+            $addonsMap = !empty($allAddonIds)
+                ? Addon::whereIn('id', array_unique($allAddonIds))->get(['id', 'name', 'price', 'harga_beli'])->keyBy('id')
+                : collect();
+
+            $taxConfig = \App\Services\TaxService::getConfig();
             $subtotal = 0;
+            $sanitizedItems = [];
 
             foreach ($items as $item) {
+                $product = $productsMap->get($item['id']);
+                if (!$product) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Produk tidak ditemukan di database.',
+                    ], 422);
+                }
 
-                $subtotal += ((float) $item['price'] * (int) $item['quantity']);
+                $addonPriceSum = 0.0;
+                $addonCostSum = 0.0;
+                $sanitizedAddons = [];
+                if (!empty($item['addons'])) {
+                    foreach ($item['addons'] as $a) {
+                        $dbAddon = $addonsMap->get((int) ($a['id'] ?? 0));
+                        if ($dbAddon) {
+                            $addonPriceSum += (float) $dbAddon->price;
+                            $addonCostSum += (float) ($dbAddon->harga_beli ?? 0);
+                            $sanitizedAddons[] = [
+                                'id' => $dbAddon->id,
+                                'name' => $dbAddon->name,
+                                'price' => (float) $dbAddon->price,
+                            ];
+                        }
+                    }
+                }
 
+                $unitPrice = \App\Services\TaxService::getDisplayPrice((float) $product->price, $taxConfig) + $addonPriceSum;
+                $unitCost = (float) ($product->harga_beli ?? 0) + $addonCostSum;
+                $itemQty = (int) $item['quantity'];
+                $subtotal += ($unitPrice * $itemQty);
+
+                $sanitizedItems[] = [
+                    'product_id' => $product->id,
+                    'quantity' => $itemQty,
+                    'price' => $unitPrice,
+                    'harga_beli' => $unitCost,
+                    'subtotal' => $unitPrice * $itemQty,
+                    'profit' => ($unitPrice - $unitCost) * $itemQty,
+                    'notes' => $item['notes'] ?? null,
+                    'addons' => !empty($sanitizedAddons) ? $sanitizedAddons : null,
+                ];
             }
 
             $discountAmount = ($subtotal * $discountPercent) / 100;
@@ -275,7 +334,7 @@ class OpenBillController extends Controller
                 (float) $subtotal,
                 (float) $discountAmount,
                 0.0,
-                \App\Services\TaxService::getConfig()
+                $taxConfig
             );
 
             $taxAmount = (float) $taxCalc['tax_amount'];
@@ -379,68 +438,11 @@ class OpenBillController extends Controller
 
             }
 
-            // Pre-fetch products & addons in batch (eliminates N+1 queries per item)
-            $productIds = array_values(array_unique(array_column($items, 'id')));
-            $productsMap = Product::whereIn('id', $productIds)->get(['id', 'harga_beli'])->keyBy('id');
-
-            $allAddonIds = [];
-            foreach ($items as $item) {
-                if (!empty($item['addons'])) {
-                    foreach ($item['addons'] as $a) {
-                        if (isset($a['id'])) {
-                            $allAddonIds[] = $a['id'];
-                        }
-                    }
-                }
-            }
-            $addonsCostMap = !empty($allAddonIds)
-                ? Addon::whereIn('id', array_unique($allAddonIds))->pluck('harga_beli', 'id')
-                : collect();
-
-            foreach ($items as $item) {
-
-                $product = $productsMap->get($item['id']);
-
-                $hargaBeli = $product ? (float) ($product->harga_beli ?? 0) : 0;
-
-                $itemPrice = (float) $item['price'];
-
-                $itemQty = (int) $item['quantity'];
-
-                $totalAddonCost = 0;
-
-                if (!empty($item['addons'])) {
-
-                    foreach ($item['addons'] as $a) {
-                        $totalAddonCost += (float) ($addonsCostMap->get($a['id'] ?? 0) ?? 0);
-                    }
-
-                }
-
-                $unitCost = $hargaBeli + $totalAddonCost;
-
+            foreach ($sanitizedItems as $detail) {
                 TransactionDetail::create([
-
                     'transaction_id' => $transaction->id,
-
-                    'product_id' => $item['id'],
-
-                    'quantity' => $itemQty,
-
-                    'price' => $itemPrice,
-
-                    'harga_beli' => $unitCost,
-
-                    'subtotal' => $itemPrice * $itemQty,
-
-                    'profit' => ($itemPrice - $unitCost) * $itemQty,
-
-                    'notes' => $item['notes'] ?? null,
-
-                    'addons' => !empty($item['addons']) ? $item['addons'] : null,
-
+                    ...$detail,
                 ]);
-
             }
 
             DB::commit();
