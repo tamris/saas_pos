@@ -304,12 +304,19 @@ class ReceiptPrintService
             }
         }
 
-        // 6c. QR CODE STRUK (SESUAI MODE DI PENGATURAN TOKO)
+        // 6c. QR CODE STRUK (CUSTOM QR / MODE DI PENGATURAN TOKO)
         $qrMode = $setting ? $setting->getReceiptQrMode() : Setting::QR_MODE_LOYALTY;
-        if ($qrMode === Setting::QR_MODE_FEEDBACK && $transaction->status !== 'pending') {
+        if ($setting && $setting->receipt_qr_enabled && !empty($setting->receipt_qr_url)) {
+            $label = trim((string) ($setting->receipt_qr_label ?? ''));
             $raw .= "--------------------------------\n";
             $raw .= $ALIGN_CENTER;
-            $raw .= "BANTU NOLI JADI LEBIH BAIK!\n";
+            $raw .= ($label !== '' ? strtoupper($label) : "SCAN QR CODE") . "\n";
+            $raw .= self::buildEscPosQrCode($setting->receipt_qr_url, 5);
+            $raw .= "\n" . $ALIGN_LEFT;
+        } elseif ($qrMode === Setting::QR_MODE_FEEDBACK && $transaction->status !== 'pending') {
+            $raw .= "--------------------------------\n";
+            $raw .= $ALIGN_CENTER;
+            $raw .= "BANTU KAMI JADI LEBIH BAIK!\n";
             $raw .= "Scan QR kasih masukan (30 dtk):\n";
             $feedbackUrl = Setting::getFeedbackUrl();
             $raw .= self::buildEscPosQrCode($feedbackUrl, 5);

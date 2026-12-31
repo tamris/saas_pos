@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Plan;
+use App\Models\PlatformSetting;
 use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
@@ -35,10 +36,10 @@ class ProvisionNewTenantAction
         return DB::transaction(function () use ($data): array {
             $plan = ! empty($data['plan_id'])
                 ? Plan::query()->find($data['plan_id'])
-                : Plan::query()->where('slug', 'starter')->first();
+                : PlatformSetting::trialPlan();
 
             $slug = $this->generateUniqueSlug($data['slug'] ?? $data['shop_name']);
-            $trialDays = $data['trial_days'] ?? 14;
+            $trialDays = $data['trial_days'] ?? PlatformSetting::trialDays();
             $status = $data['status'] ?? 'trial';
 
             $tenant = Tenant::query()->create([

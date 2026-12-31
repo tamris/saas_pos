@@ -4,22 +4,26 @@
 
 @section('content')
 @php
+    $trialPlan = \App\Models\PlatformSetting::trialPlan();
+    $trialDays = \App\Models\PlatformSetting::trialDays();
     $selectedCycle = request('cycle', 'monthly') === 'yearly' ? 'yearly' : 'monthly';
     $requestedPlan = request('plan');
     $defaultPlan = (is_numeric($requestedPlan) ? $plans->firstWhere('id', (int) $requestedPlan) : null)
         ?? $plans->firstWhere('slug', $requestedPlan)
+        ?? ($trialPlan ? $plans->firstWhere('id', $trialPlan->id) : null)
         ?? $plans->firstWhere('slug', 'starter')
         ?? $plans->first();
     $initialPlanId = old('plan_id', $defaultPlan?->id);
 
-    $planOptions = $plans->map(function ($plan) use ($selectedCycle) {
+    $planOptions = $plans->map(function ($plan) use ($selectedCycle, $trialPlan, $trialDays) {
         $price = $selectedCycle === 'yearly' && $plan->price_yearly
             ? (float) $plan->price_yearly
             : (float) $plan->price_monthly;
         $period = $selectedCycle === 'yearly' ? '/tahun' : '/bulan';
         $formatted = 'Rp ' . number_format($price, 0, ',', '.');
-        $label = $plan->slug === 'starter'
-            ? "{$plan->name} - Gratis 14 Hari (lalu {$formatted}{$period})"
+        $isTrial = $trialPlan && $plan->id === $trialPlan->id;
+        $label = $isTrial
+            ? "{$plan->name} - Gratis {$trialDays} Hari (lalu {$formatted}{$period})"
             : "{$plan->name} - {$formatted}{$period}";
         return [
             'id' => $plan->id,
@@ -55,6 +59,18 @@
                 </p>
             </div>
 
+            @if (! \App\Models\PlatformSetting::isRegistrationOpen())
+                <div class="bg-white rounded-2xl border border-stone-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-7 text-center space-y-3">
+                    <div class="text-base font-bold text-[#141A18]">Pendaftaran Sementara Ditutup</div>
+                    <p class="text-xs text-stone-500 leading-relaxed">
+                        Saat ini pendaftaran outlet baru sedang ditutup sementara untuk pemeliharaan sistem. Silakan hubungi tim kami via WhatsApp untuk bantuan.
+                    </p>
+                    <a href="https://wa.me/{{ \App\Models\PlatformSetting::supportWhatsapp() }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#102F15] hover:bg-[#194320] text-white text-xs font-semibold transition">
+                        Hubungi Tim Tak Kasirin
+                    </a>
+                </div>
+            @else
             <div class="bg-white rounded-2xl border border-stone-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6 sm:p-7">
                 @if ($errors->any())
                     <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
@@ -180,8 +196,9 @@
             </div>
 
             <p class="mt-5 text-center text-[11px] text-stone-400">
-                Trial 14 hari gratis &middot; Tanpa kartu kredit &middot; Bisa berhenti kapan saja
+                Trial {{ $trialDays }} hari gratis ({{ $trialPlan?->name ?? 'Starter' }}) &middot; Tanpa kartu kredit &middot; Bisa berhenti kapan saja
             </p>
+            @endif
         </div>
     </main>
 </div>

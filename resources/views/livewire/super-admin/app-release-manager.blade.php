@@ -12,11 +12,7 @@
         </button>
     </div>
 
-    @if (session('status'))
-        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-            {{ session('status') }}
-        </div>
-    @endif
+    @include('livewire.super-admin.partials.flash-banner')
 
     {{-- Permanent Endpoints Summary --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">

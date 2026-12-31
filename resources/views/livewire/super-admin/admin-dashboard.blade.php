@@ -178,35 +178,40 @@
         const labels = @js($chartLabels);
         const values = @js($chartValues);
 
-        const buildGradient = (isDark) => {
-            const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 220);
-            if (isDark) {
-                gradient.addColorStop(0, 'rgba(216, 203, 183, 0.32)');
-                gradient.addColorStop(1, 'rgba(216, 203, 183, 0.0)');
-            } else {
-                gradient.addColorStop(0, 'rgba(16, 47, 21, 0.20)');
-                gradient.addColorStop(1, 'rgba(16, 47, 21, 0.0)');
-            }
-            return gradient;
+        const buildBarColors = (isDark) => {
+            return values.map((_, idx) => {
+                const isLatest = idx === values.length - 1;
+                if (isDark) {
+                    return isLatest ? '#D8CBB7' : 'rgba(216, 203, 183, 0.24)';
+                }
+                return isLatest ? '#102F15' : 'rgba(16, 47, 21, 0.22)';
+            });
+        };
+
+        const buildHoverColors = (isDark) => {
+            return values.map((_, idx) => {
+                const isLatest = idx === values.length - 1;
+                if (isDark) {
+                    return isLatest ? '#EFE7DA' : 'rgba(216, 203, 183, 0.48)';
+                }
+                return isLatest ? '#194420' : 'rgba(16, 47, 21, 0.42)';
+            });
         };
 
         const isDarkNow = document.documentElement.classList.contains('dark');
         const chart = new Chart(ctx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: labels,
                 datasets: [{
                     label: 'Pemasukan',
                     data: values,
-                    borderColor: isDarkNow ? '#D8CBB7' : '#102F15',
-                    backgroundColor: buildGradient(isDarkNow),
-                    borderWidth: 2.5,
-                    fill: true,
-                    tension: 0.38,
-                    pointBackgroundColor: isDarkNow ? '#D8CBB7' : '#102F15',
-                    pointBorderColor: isDarkNow ? '#D8CBB7' : '#102F15',
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
+                    backgroundColor: buildBarColors(isDarkNow),
+                    hoverBackgroundColor: buildHoverColors(isDarkNow),
+                    borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+                    borderSkipped: false,
+                    maxBarThickness: 40,
+                    minBarLength: 4,
                 }]
             },
             options: {
@@ -215,20 +220,26 @@
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        padding: 10,
+                        cornerRadius: 8,
+                        displayColors: false,
                         callbacks: {
-                            label: (item) => 'Rp ' + Number(item.raw || 0).toLocaleString('id-ID')
+                            label: (item) => 'Pemasukan: Rp ' + Number(item.raw || 0).toLocaleString('id-ID')
                         }
                     }
                 },
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { color: isDarkNow ? '#a8a29e' : '#78716c', font: { size: 11 } }
+                        border: { display: false },
+                        ticks: { color: isDarkNow ? '#a8a29e' : '#78716c', font: { size: 11, weight: '500' } }
                     },
                     y: {
                         beginAtZero: true,
-                        grid: { color: isDarkNow ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                        border: { display: false, dash: [4, 4] },
+                        grid: { color: isDarkNow ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' },
                         ticks: {
+                            maxTicksLimit: 5,
                             color: isDarkNow ? '#a8a29e' : '#78716c',
                             font: { size: 11 },
                             callback: (val) => val >= 1000000 ? 'Rp ' + (val / 1000000).toFixed(1) + ' jt' : (val >= 1000 ? 'Rp ' + (val / 1000) + ' rb' : 'Rp ' + val)
@@ -240,14 +251,11 @@
 
         const observer = new MutationObserver(() => {
             const dark = document.documentElement.classList.contains('dark');
-            const color = dark ? '#D8CBB7' : '#102F15';
-            chart.data.datasets[0].borderColor = color;
-            chart.data.datasets[0].pointBackgroundColor = color;
-            chart.data.datasets[0].pointBorderColor = color;
-            chart.data.datasets[0].backgroundColor = buildGradient(dark);
+            chart.data.datasets[0].backgroundColor = buildBarColors(dark);
+            chart.data.datasets[0].hoverBackgroundColor = buildHoverColors(dark);
             chart.options.scales.x.ticks.color = dark ? '#a8a29e' : '#78716c';
             chart.options.scales.y.ticks.color = dark ? '#a8a29e' : '#78716c';
-            chart.options.scales.y.grid.color = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+            chart.options.scales.y.grid.color = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
             chart.update();
         });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

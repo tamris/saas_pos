@@ -1,9 +1,5 @@
 <div class="space-y-5">
-    @if (session('status'))
-        <div class="px-4 py-3 rounded-xl bg-[#EBF2EC] dark:bg-emerald-950/40 border border-[#102F15]/20 dark:border-emerald-800 text-xs font-medium text-[#102F15] dark:text-emerald-200">
-            {{ session('status') }}
-        </div>
-    @endif
+    @include('livewire.super-admin.partials.flash-banner')
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         @foreach ($plans as $plan)

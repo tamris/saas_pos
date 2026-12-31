@@ -451,6 +451,13 @@
           setTimeout(() => { document.body.classList.add('app-ready'); }, 50);
       ">
 
+    @php($globalAnnouncement = \App\Models\PlatformSetting::announcementText())
+    @if ($globalAnnouncement)
+        <div class="bg-[#102F15] text-[#D8CBB7] text-xs font-medium px-4 py-2 text-center border-b border-white/10">
+            {{ $globalAnnouncement }}
+        </div>
+    @endif
+
     <div id="app-layout">
         {{ $slot }}
     </div>

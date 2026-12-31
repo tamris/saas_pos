@@ -1,9 +1,5 @@
 <div class="space-y-4">
-    @if (session('status'))
-        <div class="px-4 py-3 rounded-xl bg-[#EBF2EC] dark:bg-emerald-950/40 border border-[#102F15]/20 dark:border-emerald-800 text-xs font-medium text-[#102F15] dark:text-emerald-200">
-            {{ session('status') }}
-        </div>
-    @endif
+    @include('livewire.super-admin.partials.flash-banner')
 
     {{-- Pending Transfer Invoices Approval Card --}}
     @if ($pendingSubscriptions->isNotEmpty())
@@ -144,7 +140,7 @@
                                             <span class="inline-block mt-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">Lewat {{ abs($daysLeft) }} hari</span>
                                         @elseif ($daysLeft === 0)
                                             <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Berakhir hari ini</span>
-                                        @elseif ($daysLeft <= 7)
+                                        @elseif ($daysLeft <= \App\Models\PlatformSetting::followupWarningDays())
                                             <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Sisa {{ $daysLeft }} hari &middot; Follow-up</span>
                                         @else
                                             <span class="inline-block mt-0.5 text-[10px] text-stone-400">Sisa {{ $daysLeft }} hari</span>

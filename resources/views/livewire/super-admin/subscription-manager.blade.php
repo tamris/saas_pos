@@ -1,9 +1,5 @@
 <div class="space-y-4">
-    @if (session('status'))
-        <div class="px-4 py-3 rounded-xl bg-[#EBF2EC] dark:bg-emerald-950/40 border border-[#102F15]/20 dark:border-emerald-800 text-xs font-medium text-[#102F15] dark:text-emerald-200">
-            {{ session('status') }}
-        </div>
-    @endif
+    @include('livewire.super-admin.partials.flash-banner')
 
     {{-- Rekening Bank Tujuan Transfer --}}
     <div class="bg-white dark:bg-[#141A18] rounded-xl border border-stone-200/80 dark:border-white/10 p-4 sm:p-5 space-y-3.5">

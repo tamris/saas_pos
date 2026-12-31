@@ -6,6 +6,7 @@ use App\Actions\ProvisionNewTenantAction;
 use App\Mail\EmailOtpMail;
 use App\Mail\PasswordResetOtpMail;
 use App\Models\Plan;
+use App\Models\PlatformSetting;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
@@ -71,6 +72,12 @@ class AuthController extends Controller
 
     public function register(Request $request, ProvisionNewTenantAction $provisionAction): RedirectResponse
     {
+        if (! PlatformSetting::isRegistrationOpen()) {
+            return back()
+                ->withErrors(['owner_email' => 'Pendaftaran outlet baru sedang ditutup sementara. Silakan hubungi tim kami.'])
+                ->withInput();
+        }
+
         $validated = $request->validate([
             'shop_name' => ['required', 'string', 'max:120'],
             'owner_name' => ['required', 'string', 'max:120'],
@@ -104,25 +111,29 @@ class AuthController extends Controller
                 ->withInput();
         }
 
+        $trialPlan = PlatformSetting::trialPlan();
+        $trialDays = PlatformSetting::trialDays();
+
         $selectedPlan = ! empty($validated['plan_id'])
             ? Plan::query()->find($validated['plan_id'])
-            : Plan::query()->where('slug', 'starter')->first();
+            : $trialPlan;
 
-        $isStarter = $selectedPlan?->slug === 'starter';
+        $isTrialPlan = $selectedPlan && $trialPlan && $selectedPlan->id === $trialPlan->id;
         $cycle = $validated['billing_cycle'] ?? 'monthly';
 
         $result = $provisionAction->execute([
             ...$validated,
             'owner_phone' => $normalizedPhone,
             'plan_id' => $selectedPlan?->id,
-            'status' => $isStarter ? 'trial' : 'expired',
+            'trial_days' => $trialDays,
+            'status' => $isTrialPlan ? 'trial' : 'expired',
         ]);
 
         /** @var User $owner */
         $owner = $result['owner'];
         $owner->forceFill(['email_verified_at' => null])->save();
 
-        if (! $isStarter && $selectedPlan) {
+        if (! $isTrialPlan && $selectedPlan) {
             $amount = $cycle === 'yearly' && $selectedPlan->price_yearly
                 ? (float) $selectedPlan->price_yearly
                 : (float) $selectedPlan->price_monthly;

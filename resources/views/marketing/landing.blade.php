@@ -570,7 +570,8 @@
                         </a>
                     </li>
                     <li>
-                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=takkasirin.official@gmail.com&su={{ urlencode('Pertanyaan tentang Tak Kasirin') }}"
+                        @php($supportEmail = \App\Models\PlatformSetting::supportEmail())
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ urlencode($supportEmail) }}&su={{ urlencode('Pertanyaan tentang Tak Kasirin') }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="inline-flex items-center gap-2 text-stone-600 hover:text-[#102F15] font-medium transition-colors">
@@ -582,7 +583,7 @@
                                 <path fill="#FBBC05" d="M18 9.25V6.5L18.8 6H20v2.25l-2 1z"/>
                                 <path fill="#C5221F" d="M4 8.25V6h1.2l.8.5v2.75l-2-1z"/>
                             </svg>
-                            <span class="text-[#141A18]">takkasirin.official@gmail.com</span>
+                            <span class="text-[#141A18]">{{ $supportEmail }}</span>
                         </a>
                     </li>
                 </ul>

@@ -109,9 +109,15 @@ trait PosApiHelpers
             'title' => null,
             'subtitle' => null,
         ];
-        if ($qrMode === Setting::QR_MODE_FEEDBACK && $transaction->status !== 'pending') {
+        if ($setting && $setting->receipt_qr_enabled && !empty($setting->receipt_qr_url)) {
+            $label = trim((string) ($setting->receipt_qr_label ?? ''));
+            $receiptQr['mode'] = 'custom';
+            $receiptQr['url'] = $setting->receipt_qr_url;
+            $receiptQr['title'] = $label !== '' ? strtoupper($label) : 'SCAN QR CODE';
+            $receiptQr['subtitle'] = $label !== '' ? $label : 'Scan QR untuk informasi selengkapnya';
+        } elseif ($qrMode === Setting::QR_MODE_FEEDBACK && $transaction->status !== 'pending') {
             $receiptQr['url'] = Setting::getFeedbackUrl();
-            $receiptQr['title'] = 'BANTU NOLI JADI LEBIH BAIK!';
+            $receiptQr['title'] = 'BANTU KAMI JADI LEBIH BAIK!';
             $receiptQr['subtitle'] = 'Scan QR untuk kasih masukan';
         } elseif ($qrMode === Setting::QR_MODE_LOYALTY && !empty($claimUrl)) {
             $receiptQr['url'] = $claimUrl;
@@ -150,6 +156,7 @@ trait PosApiHelpers
                 'customer_phone' => $transaction->customer_phone,
                 'points_earned' => (int) $transaction->points_earned,
                 'points_redeemed' => (int) $transaction->points_redeemed,
+                'points_balance' => (int) ($transaction->customer?->points_balance ?? 0),
                 'points_discount_amount' => (float) $transaction->points_discount_amount,
                 'claim_token' => $transaction->claim_token,
                 'claim_url' => $claimUrl,

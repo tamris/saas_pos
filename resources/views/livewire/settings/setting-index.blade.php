@@ -561,6 +561,28 @@
                                     @endif
                                 </div>
 
+                                @if ($canUseLoyalty && $point_enabled && current_tenant())
+                                    @php $memberLookupUrl = rtrim((string) config('app.url'), '/') . '/member/' . current_tenant()->slug; @endphp
+                                    <div x-data="{ copied: false, url: @js($memberLookupUrl) }"
+                                         class="p-3.5 rounded-xl bg-[#EBF2EC]/70 dark:bg-white/[0.04] border border-[#102F15]/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#102F15] dark:text-[#D8CBB7]">Link Cek Poin Pelanggan</div>
+                                            <div class="text-xs font-mono text-stone-600 dark:text-stone-300 truncate mt-0.5" x-text="url"></div>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button type="button"
+                                                    @click="navigator.clipboard.writeText(url); copied = true; setTimeout(() => copied = false, 2000)"
+                                                    class="px-3 py-1.5 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:text-[#0D1A0F] text-white text-xs font-semibold transition cursor-pointer">
+                                                <span x-text="copied ? 'Tersalin!' : 'Salin Link'">Salin Link</span>
+                                            </button>
+                                            <a :href="url" target="_blank"
+                                               class="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 text-stone-700 dark:text-stone-200 text-xs font-semibold hover:bg-stone-50 dark:hover:bg-white/10 transition">
+                                                Buka
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endif
+
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/[0.02] transition-opacity {{ ($canUseLoyalty && $point_enabled) ? '' : 'opacity-50 pointer-events-none select-none' }}">
                                     <div x-data="{
                                         raw: @entangle('point_spend_per_point').live,

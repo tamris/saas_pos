@@ -11,8 +11,9 @@
         ['id' => 'bahan-hpp', 'num' => '03', 'title' => 'Bahan Baku, Resep & HPP'],
         ['id' => 'akun-kasir', 'num' => '04', 'title' => 'Akun & PIN Kasir'],
         ['id' => 'apps-kasir', 'num' => '05', 'title' => 'Apps Kasir Android'],
-        ['id' => 'telegram-owner', 'num' => '06', 'title' => 'Notifikasi Telegram Owner'],
-        ['id' => 'langganan', 'num' => '07', 'title' => 'Langganan & Tagihan'],
+        ['id' => 'member-poin', 'num' => '06', 'title' => 'Member & Cek Poin'],
+        ['id' => 'telegram-owner', 'num' => '07', 'title' => 'Notifikasi Telegram Owner'],
+        ['id' => 'langganan', 'num' => '08', 'title' => 'Langganan & Tagihan'],
     ];
 @endphp
 
@@ -224,10 +225,28 @@
                 </div>
             </section>
 
-            {{-- 06. Notifikasi Telegram Owner --}}
+            {{-- 06. Member & Cek Poin Pelanggan --}}
+            <section id="member-poin" class="scroll-mt-24 bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono font-bold text-stone-400">06 / LOYALTY MEMBER</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">KHUSUS PRO &amp; ENTERPRISE</span>
+                </div>
+                <h2 class="text-xl font-bold text-[#141A18] tracking-tight">Program Member &amp; Kartu Cek Poin Digital</h2>
+                <p class="text-sm text-stone-600 leading-relaxed">
+                    Pelanggan dapat mengumpulkan poin otomatis setiap transaksi dan mengecek saldo poin mereka sendiri dari HP melalui link khusus outlet Anda.
+                </p>
+                <ol class="list-decimal list-inside space-y-2 text-sm text-stone-700 leading-relaxed pl-1">
+                    <li>Buka <strong>Pengaturan Toko</strong> &rarr; tab <strong>Pajak &amp; Loyalty</strong>, lalu nyalakan <strong>Loyalty &amp; Poin Member</strong>.</li>
+                    <li>Atur nominal belanja per 1 poin, nilai tukar 1 poin (Rp), dan minimal penukaran poin.</li>
+                    <li>Salin <strong>Link Cek Poin Pelanggan</strong> (<code class="px-1.5 py-0.5 rounded bg-stone-100 text-xs">/member/kode-outlet</code>) lalu taruh di Bio Instagram atau pasang sebagai <strong>QR Code di Struk</strong>.</li>
+                    <li>Pelanggan cukup memasukkan nomor HP di link tersebut untuk melihat Kartu Member Digital, saldo poin, nilai potongan, dan riwayat transaksi terakhir.</li>
+                </ol>
+            </section>
+
+            {{-- 07. Notifikasi Telegram Owner --}}
             <section id="telegram-owner" class="scroll-mt-24 bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-8 space-y-4">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-mono font-bold text-stone-400">06 / NOTIFIKASI TELEGRAM</span>
+                    <span class="text-[11px] font-mono font-bold text-stone-400">07 / NOTIFIKASI TELEGRAM</span>
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">KHUSUS ENTERPRISE</span>
                 </div>
                 <h2 class="text-xl font-bold text-[#141A18] tracking-tight">Setup Notifikasi Telegram Owner</h2>
@@ -244,9 +263,9 @@
                 </ol>
             </section>
 
-            {{-- 07. Langganan & Tagihan --}}
+            {{-- 08. Langganan & Tagihan --}}
             <section id="langganan" class="scroll-mt-24 bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-8 space-y-4">
-                <div class="text-[11px] font-mono font-bold text-stone-400">07 / LANGGANAN</div>
+                <div class="text-[11px] font-mono font-bold text-stone-400">08 / LANGGANAN</div>
                 <h2 class="text-xl font-bold text-[#141A18] tracking-tight">Perpanjang, Upgrade &amp; Konfirmasi Pembayaran</h2>
                 <ol class="list-decimal list-inside space-y-2 text-sm text-stone-700 leading-relaxed pl-1">
                     <li>Buka menu <strong>Langganan &amp; Tagihan</strong> di Back Office.</li>

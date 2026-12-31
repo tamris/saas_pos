@@ -39,7 +39,7 @@ class AdminDashboard extends Component
         $chartLabels = [];
         $chartValues = [];
         for ($i = 5; $i >= 0; $i--) {
-            $month = now()->subMonths($i);
+            $month = now()->startOfMonth()->subMonths($i);
             $chartLabels[] = $month->translatedFormat('M Y');
             $chartValues[] = (float) Subscription::query()
                 ->where('status', 'paid')

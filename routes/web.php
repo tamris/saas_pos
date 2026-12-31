@@ -11,6 +11,7 @@ use App\Livewire\Customers\CustomerManager;
 use App\Livewire\Dashboard;
 use App\Livewire\Hpp\HppIndex;
 use App\Livewire\Ingredients\IngredientIndex;
+use App\Livewire\Member\MemberLookup;
 use App\Livewire\Pos\PosIndex;
 use App\Livewire\Products\ProductIndex;
 use App\Livewire\Reports\ReportIndex;
@@ -115,7 +116,12 @@ Route::prefix('app')
         Route::get('/settings-alias', fn () => redirect()->route('settings.index'))->name('app.settings');
     });
 
-// 5. Public Self-Order Menu per Tenant
+// 5. Public Member Point Checker per Tenant
+Route::get('/member/{tenant:slug}', MemberLookup::class)
+    ->middleware(['tenant.slug', 'tenant.active'])
+    ->name('member.lookup');
+
+// 6. Public Self-Order Menu per Tenant
 Route::prefix('order/{tenant:slug}')
     ->name('self-order.')
     ->middleware(['tenant.slug', 'tenant.active'])
