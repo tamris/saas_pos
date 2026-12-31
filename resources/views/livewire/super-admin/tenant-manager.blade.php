@@ -311,12 +311,12 @@
                             <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Status Awal</label>
                             <button type="button" @click="open = !open"
                                     class="w-full flex items-center justify-between gap-2 rounded-lg border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#1B2220] px-3 py-2 text-sm text-stone-900 dark:text-white cursor-pointer hover:border-stone-300 dark:hover:border-white/20 transition">
-                                <span class="truncate">{{ $status === 'active' ? 'Active (30 Hari)' : 'Trial (14 Hari)' }}</span>
+                                <span class="truncate">{{ $status === 'active' ? 'Active (30 Hari)' : 'Trial (' . \App\Models\PlatformSetting::trialDays() . ' Hari)' }}</span>
                                 <svg class="w-4 h-4 text-stone-400 shrink-0 transition-transform" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
                             </button>
                             <div x-show="open" x-cloak
                                  class="absolute left-0 right-0 mt-1.5 z-50 rounded-xl bg-white dark:bg-[#1B2220] border border-stone-200 dark:border-white/10 shadow-xl py-1 overflow-hidden">
-                                @foreach (['trial' => 'Trial (14 Hari)', 'active' => 'Active (30 Hari)'] as $val => $label)
+                                @foreach (['trial' => 'Trial (' . \App\Models\PlatformSetting::trialDays() . ' Hari)', 'active' => 'Active (30 Hari)'] as $val => $label)
                                     <button type="button"
                                             wire:click="$set('status', '{{ $val }}')"
                                             @click="open = false"

@@ -62,7 +62,7 @@
 
         <p class="mt-6 text-center text-xs text-stone-500">
             Belum punya akun?
-            <a href="{{ route('register') }}" class="font-semibold text-[#102F15] hover:underline">Daftar Gratis 14 Hari</a>
+            <a href="{{ route('register') }}" class="font-semibold text-[#102F15] hover:underline">Daftar Gratis {{ \App\Models\PlatformSetting::trialDays() }} Hari</a>
         </p>
     </div>
 </div>
