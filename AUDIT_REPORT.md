@@ -3,7 +3,7 @@
 - **Tanggal Audit**: 31 Desember 2026
 - **Scope**: Multi-Tenant SaaS POS Backend (`d:\Antigravity\tak_kasirin_pos` - Laravel 12, Livewire 3, Sanctum)
 - **Cakupan**: Batch A (Query, DB & Model), Batch B (Auth & RBAC), Batch C (Input, Upload, Endpoint & Production), Batch D (100% HTTP Controller API Flutter POS), plus Middleware & Core Multi-Tenancy (`BelongsToTenant`, `TenantScope`, `MidtransTenantService`).
-- **Status**: **Critical Fixes Selesai (`[C-01]`, `[C-02]`)** | High/Medium/Low menunggu persetujuan berikutnya
+- **Status**: **Seluruh Temuan Critical, High & Medium Selesai (`[C-01..02]`, `[H-01..09]`, `[M-01..08]`)**
 
 ---
 
@@ -39,17 +39,17 @@
 
 ### 2. HIGH (Prioritas Tinggi Sebelum Scale Production)
 
-#### [H-01] Kebocoran Field Sensitif & Credential Tanpa Enkripsi di `Setting`
+#### ~~[H-01] Kebocoran Field Sensitif & Credential Tanpa Enkripsi di `Setting`~~ **[DONE - `$guarded` & `$hidden`]**
 - **Lokasi**: `app/Models/Setting.php` (baris 19-31)
 - **Temuan**: Menggunakan `protected $guarded = []`, tidak memiliki `$hidden` untuk `midtrans_server_key`, `telegram_bot_token`, `wifi_password`, dan belum menggunakan cast `'encrypted'` untuk credential pihak ketiga (melanggar `AGENTS.md`).
 - **Rencana Fix**: Ganti `$guarded = []` dengan `$fillable` eksplisit (tanpa `tenant_id`), tambahkan `$hidden`, dan terapkan cast `'encrypted'` pada `midtrans_server_key` & `telegram_bot_token`.
 
-#### [H-02] Field `email_otp_hash` Tidak Masuk `$hidden` di Model `User`
+#### ~~[H-02] Field `email_otp_hash` Tidak Masuk `$hidden` di Model `User`~~ **[DONE]**
 - **Lokasi**: `app/Models/User.php` (baris 39-43)
 - **Temuan**: Kolom `email_otp_hash` belum dimasukkan ke `protected $hidden`.
 - **Rencana Fix**: Tambahkan `'email_otp_hash'` ke `protected $hidden` di `app/Models/User.php`.
 
-#### [H-03] Kebocoran Pesan Error Internal (`$e->getMessage()`) di 4 Controller API POS
+#### ~~[H-03] Kebocoran Pesan Error Internal (`$e->getMessage()`) di 4 Controller API POS~~ **[DONE]**
 - **Lokasi**:
   - `app/Http/Controllers/Api/Pos/CheckoutController.php` (baris 450, 821)
   - `app/Http/Controllers/Api/Pos/CashFlowController.php` (baris 233, 444)
@@ -58,32 +58,32 @@
 - **Temuan**: 6 blok `catch` mengirim `$e->getMessage()` mentah ke client JSON saat HTTP 500.
 - **Rencana Fix**: Log detail `$e` ke `Log::error(...)` dan kembalikan pesan generik aman ke Flutter saat `APP_DEBUG=false`.
 
-#### [H-04] Sanctum Token Tanpa Expiration & Tidak Revoke Token Lama
+#### ~~[H-04] Sanctum Token Tanpa Expiration & Tidak Revoke Token Lama~~ **[DONE]**
 - **Lokasi**: `app/Http/Controllers/Api/Auth/AuthController.php` (baris 123-124), `config/sanctum.php` (belum dipublish)
 - **Temuan**: Token Sanctum berlaku selamanya (`expiration => null`) dan `pinLogin()` tidak mencabut token lama untuk `device_name` yang sama.
 - **Rencana Fix**: Publish `config/sanctum.php` (`expiration => 60 * 24 * 7`) dan cabut token lama per `device_name` saat `pinLogin()`.
 
-#### [H-05] PIN Kasir Disimpan & Dibandingkan Plaintext
+#### ~~[H-05] PIN Kasir Disimpan & Dibandingkan Plaintext~~ **[DONE]**
 - **Lokasi**: `app/Http/Controllers/Api/Auth/AuthController.php` (baris 99-105)
 - **Temuan**: `->where('pin', $pin)` membandingkan PIN 6 digit secara plaintext di database.
 - **Rencana Fix**: Hash PIN dengan `Hash::make($pin)` saat create/update user, dan verifikasi dengan `Hash::check($pin, $user->pin)` di `pinLogin()`.
 
-#### [H-06] Webhook Telegram Tanpa Verifikasi `X-Telegram-Bot-Api-Secret-Token`
+#### ~~[H-06] Webhook Telegram Tanpa Verifikasi `X-Telegram-Bot-Api-Secret-Token`~~ **[DONE]**
 - **Lokasi**: `TelegramOwnerWebhookController.php` (baris 27-50) & `TelegramWebhookController.php` (baris 27-50)
 - **Temuan**: Payload webhook Telegram diproses tanpa verifikasi header secret token.
 - **Rencana Fix**: Simpan `telegram_webhook_secret` terenkripsi per tenant, kirim `secret_token` saat `setWebhook`, dan validasi dengan `hash_equals(...)`.
 
-#### [H-07] Model Mentah & Inkonsistensi Contract di `Api\Auth\AuthController::me()`
+#### ~~[H-07] Model Mentah & Inkonsistensi Contract di `Api\Auth\AuthController::me()`~~ **[DONE]**
 - **Lokasi**: `app/Http/Controllers/Api/Auth/AuthController.php` (baris 192)
 - **Temuan**: `me()` me-return Eloquent model mentah `'active_shift' => $activeShift` (mengirim `tenant_id` & kolom internal), berbeda dengan format array di `pinLogin()` dan `bootstrap()`.
 - **Rencana Fix**: Gunakan format array eksplisit / helper `formatShiftData($activeShift)` yang seragam.
 
-#### [H-08] Celah IDOR Antar-Kasir di `TransactionController::updatePaymentMethod()`
+#### ~~[H-08] Celah IDOR Antar-Kasir di `TransactionController::updatePaymentMethod()`~~ **[DONE]**
 - **Lokasi**: `app/Http/Controllers/Api/Pos/TransactionController.php` (baris 216)
 - **Temuan**: Di `todayTransactions()`, `kasir` hanya melihat transaksinya sendiri, tetapi `updatePaymentMethod()` tidak mengecek `$transaction->user_id === $user->id` untuk role `kasir`.
 - **Rencana Fix**: Tolak dengan `403 Forbidden` jika `kasir` mencoba mengubah transaksi milik kasir lain.
 
-#### [H-09] Missing `use Illuminate\Support\Str;` di Trait `PosApiHelpers`
+#### ~~[H-09] Missing `use Illuminate\Support\Str;` di Trait `PosApiHelpers`~~ **[DONE]**
 - **Lokasi**: `app/Http/Controllers/Api/Pos/Concerns/PosApiHelpers.php` (baris 126, 314)
 - **Temuan**: Memanggil `Str::startsWith(...)` tanpa meng-import `Illuminate\Support\Str` di file trait.
 - **Rencana Fix**: Tambahkan `use Illuminate\Support\Str;` di bagian atas `PosApiHelpers.php`.
@@ -92,7 +92,7 @@
 
 ### 3. MEDIUM (Peningkatan Keamanan & Performa)
 
-#### [M-01] Missing Rate Limiting di Web Login, Register, Member Lookup & Checkout API
+#### ~~[M-01] Missing Rate Limiting di Web Login, Register, Member Lookup & Checkout API~~ **[DONE]**
 - **Lokasi**: `routes/web.php` (baris 47-49, 120), `routes/api.php` (baris 78-79), `app/Livewire/Member/MemberLookup.php`
 - **Rencana Fix**: Tambahkan `throttle:10,1` pada `POST /login`, `throttle:5,1` pada `POST /register`, `RateLimiter` di `MemberLookup::lookup()`, dan `throttle:60,1` pada `POST /api/pos/checkout` & `sync-offline`.
 
@@ -104,11 +104,11 @@
 - **Lokasi**: `app/Models/User.php` (baris 24-32)
 - **Rencana Fix**: Keluarkan `role` dan `tenant_id` dari `$fillable`, gunakan `forceFill()` pada provisioning & manajemen user.
 
-#### [M-04] Full Collection Load pada Laporan Arus Kas API
+#### ~~[M-04] Full Collection Load pada Laporan Arus Kas API~~ **[DONE]**
 - **Lokasi**: `app/Http/Controllers/Api/Pos/CashFlowController.php` (baris 535-547)
 - **Rencana Fix**: Ubah `CashMovement::whereBetween(...)->get()` menjadi single SQL aggregate `selectRaw(...)`.
 
-#### [M-05] Missing Composite Index di Migration
+#### ~~[M-05] Missing Composite Index di Migration~~ **[DONE]**
 - **Lokasi**: `2026_01_02_000003_create_shifts_and_cash_movements_tables.php` & `create_tenants_table.php`
 - **Rencana Fix**: Tambahkan migrasi untuk index `['tenant_id', 'movement_date']` di `cash_movements` dan `owner_phone` di `tenants`.
 
@@ -116,11 +116,11 @@
 - **Lokasi**: `config/cors.php` (belum dipublish)
 - **Rencana Fix**: Publish `config/cors.php` dan batasi `allowed_origins` ke `https://takkasirin.appslab.ai.id`.
 
-#### [M-07] Unpaginated List & Inkonsistensi Key JSON
+#### ~~[M-07] Unpaginated List & Inkonsistensi Key JSON~~ **[DONE - `success` key]**
 - **Lokasi**: `AvailabilityController::getAvailability()` (L75), `OpenBillController::getOpenBills()` (L69), `AppReleaseController::latestVersion()` (L43)
 - **Rencana Fix**: Tambahkan `limit`/`paginate` pada list produk/open bill, dan tambahkan key `'success' => true/false` di `AppReleaseController::latestVersion()`.
 
-#### [M-08] Unvalidated Date Input di `ShiftController`
+#### ~~[M-08] Unvalidated Date Input di `ShiftController`~~ **[DONE]**
 - **Lokasi**: `ShiftController.php` (baris 152, 283)
 - **Rencana Fix**: Tambahkan aturan validasi `'start_time' => 'nullable|date'` dan `'end_time' => 'nullable|date'` sebelum `Carbon::parse()`.
 

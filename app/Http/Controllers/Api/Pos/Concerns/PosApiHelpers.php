@@ -6,6 +6,7 @@ use App\Models\CashierShift;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Services\ReceiptPrintService;
+use Illuminate\Support\Str;
 
 trait PosApiHelpers
 {

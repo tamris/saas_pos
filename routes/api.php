@@ -80,8 +80,8 @@ Route::middleware(['auth:sanctum', 'tenant.auth', 'tenant.active'])->group(funct
             Route::get('/{id}/receipt', [CashFlowController::class, 'getReceiptPayload']);
         });
 
-        Route::post('/checkout', [CheckoutController::class, 'checkout']);
-        Route::post('/sync-offline', [CheckoutController::class, 'syncOffline']);
+        Route::post('/checkout', [CheckoutController::class, 'checkout'])->middleware('throttle:60,1');
+        Route::post('/sync-offline', [CheckoutController::class, 'syncOffline'])->middleware('throttle:60,1');
 
         Route::get('/transactions/today', [TransactionController::class, 'todayTransactions']);
         Route::get('/transactions/{id}/receipt', [TransactionController::class, 'getReceiptData']);

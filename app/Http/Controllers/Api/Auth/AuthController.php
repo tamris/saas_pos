@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
@@ -92,19 +93,33 @@ class AuthController extends Controller
             ], 403);
         }
 
-        $pin = $request->input('pin');
+        $pin = (string) $request->input('pin');
         $userId = $request->input('user_id');
 
         $query = User::query()
             ->where('tenant_id', $tenant->id)
             ->where('role', '!=', 'super_admin')
-            ->where('pin', $pin);
+            ->whereNotNull('pin');
 
         if ($userId) {
             $query->where('id', $userId);
         }
 
-        $user = $query->first();
+        $user = $query->get()->first(function (User $candidate) use ($pin): bool {
+            $storedPin = (string) $candidate->pin;
+            if ($storedPin === '') {
+                return false;
+            }
+            if (Hash::check($pin, $storedPin)) {
+                return true;
+            }
+            // Backward-compatible fallback for legacy plaintext PINs -> auto-upgrade to hash
+            if (strlen($storedPin) === 6 && hash_equals($storedPin, $pin)) {
+                $candidate->forceFill(['pin' => Hash::make($pin)])->save();
+                return true;
+            }
+            return false;
+        });
 
         if (! $user) {
             return response()->json([
@@ -122,9 +137,10 @@ class AuthController extends Controller
 
         app(TenantContext::class)->set($tenant);
 
-        // Revoke older tokens for clean session if needed
+        // Revoke older tokens for the same device & set 7-day expiration
         $deviceName = $request->input('device_name', 'Flutter-POS-Mobile');
-        $token = $user->createToken($deviceName)->plainTextToken;
+        $user->tokens()->where('name', $deviceName)->delete();
+        $token = $user->createToken($deviceName, ['*'], now()->addDays(7))->plainTextToken;
 
         // Check for active cashier shift
         $activeShift = CashierShift::where('user_id', $user->id)
@@ -189,7 +205,17 @@ class AuthController extends Controller
                     'role' => $user->role,
                 ],
                 'has_active_shift' => !is_null($activeShift),
-                'active_shift' => $activeShift,
+                'active_shift' => $activeShift ? [
+                    'id' => $activeShift->id,
+                    'start_time' => $activeShift->start_time?->format('Y-m-d H:i:s'),
+                    'starting_cash' => (float) $activeShift->starting_cash,
+                    'total_sales' => (float) $activeShift->total_sales,
+                    'cash_sales' => (float) $activeShift->cash_sales,
+                    'qris_sales' => (float) $activeShift->qris_sales,
+                    'transfer_sales' => (float) $activeShift->transfer_sales,
+                    'total_transactions' => (int) $activeShift->total_transactions,
+                    'expected_cash' => (float) $activeShift->expected_cash,
+                ] : null,
             ],
         ]);
     }

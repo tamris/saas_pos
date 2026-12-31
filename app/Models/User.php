@@ -40,6 +40,7 @@ class User extends Authenticatable
         'password',
         'pin',
         'remember_token',
+        'email_otp_hash',
     ];
 
     /**
@@ -52,6 +53,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'pin' => 'hashed',
             'is_active' => 'boolean',
         ];
     }

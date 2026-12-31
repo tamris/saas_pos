@@ -447,7 +447,9 @@ class CheckoutController extends Controller
 
                 'success' => false,
 
-                'message' => 'Gagal memproses transaksi: ' . $e->getMessage(),
+                'message' => config('app.debug')
+                    ? 'Gagal memproses transaksi: ' . $e->getMessage()
+                    : 'Terjadi kesalahan sistem saat memproses transaksi.',
 
             ], 500);
 
@@ -818,7 +820,9 @@ class CheckoutController extends Controller
 
                 'success' => false,
 
-                'message' => 'Gagal sinkronisasi transaksi offline: ' . $e->getMessage(),
+                'message' => config('app.debug')
+                    ? 'Gagal sinkronisasi transaksi offline: ' . $e->getMessage()
+                    : 'Terjadi kesalahan sistem saat sinkronisasi transaksi offline.',
 
             ], 500);
 

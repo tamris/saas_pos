@@ -230,7 +230,9 @@ class CashFlowController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan sistem saat menyimpan arus kas: ' . $e->getMessage(),
+                'message' => config('app.debug')
+                    ? 'Terjadi kesalahan sistem saat menyimpan arus kas: ' . $e->getMessage()
+                    : 'Terjadi kesalahan sistem saat menyimpan arus kas.',
             ], 500);
         }
     }
@@ -441,7 +443,9 @@ class CashFlowController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mencatat pengeluaran: ' . $e->getMessage(),
+                'message' => config('app.debug')
+                    ? 'Gagal mencatat pengeluaran: ' . $e->getMessage()
+                    : 'Terjadi kesalahan sistem saat mencatat pengeluaran.',
             ], 500);
         }
     }
@@ -532,19 +536,29 @@ class CashFlowController extends Controller
         $cashSales = (float) ($salesAgg->cash_sales ?? 0);
         $nonCashSales = (float) ($salesAgg->non_cash_sales ?? 0);
 
-        // 2. Arus Kas (Movements)
-        $movements = CashMovement::whereBetween('movement_date', [$startDate, $endDate])->get();
+        // 2. Arus Kas (Movements) - 1 SQL aggregate (zero full-collection memory load)
+        $movAgg = CashMovement::whereBetween('movement_date', [$startDate, $endDate])
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN type = 'in' THEN amount ELSE 0 END), 0) as in_total,
+                COALESCE(SUM(CASE WHEN type = 'in' AND source = 'drawer' THEN amount ELSE 0 END), 0) as in_drawer,
+                COALESCE(SUM(CASE WHEN type = 'in' AND source = 'bank' THEN amount ELSE 0 END), 0) as in_bank,
+                COALESCE(SUM(CASE WHEN type = 'out' THEN amount ELSE 0 END), 0) as out_total,
+                COALESCE(SUM(CASE WHEN type = 'out' AND source = 'drawer' THEN amount ELSE 0 END), 0) as out_drawer,
+                COALESCE(SUM(CASE WHEN type = 'out' AND source = 'bank' THEN amount ELSE 0 END), 0) as out_bank,
+                COALESCE(SUM(CASE WHEN type = 'out' AND source = 'petty_cash' THEN amount ELSE 0 END), 0) as out_petty
+            ")
+            ->first();
 
         // Kas Masuk (Pay In)
-        $cashInTotal = (float) $movements->where('type', 'in')->sum('amount');
-        $cashInDrawer = (float) $movements->where('type', 'in')->where('source', 'drawer')->sum('amount');
-        $cashInBank = (float) $movements->where('type', 'in')->where('source', 'bank')->sum('amount');
+        $cashInTotal = (float) ($movAgg->in_total ?? 0);
+        $cashInDrawer = (float) ($movAgg->in_drawer ?? 0);
+        $cashInBank = (float) ($movAgg->in_bank ?? 0);
 
         // Kas Keluar (Pay Out / Expense)
-        $cashOutTotal = (float) $movements->where('type', 'out')->sum('amount');
-        $cashOutDrawer = (float) $movements->where('type', 'out')->where('source', 'drawer')->sum('amount');
-        $cashOutBank = (float) $movements->where('type', 'out')->where('source', 'bank')->sum('amount');
-        $cashOutPetty = (float) $movements->where('type', 'out')->where('source', 'petty_cash')->sum('amount');
+        $cashOutTotal = (float) ($movAgg->out_total ?? 0);
+        $cashOutDrawer = (float) ($movAgg->out_drawer ?? 0);
+        $cashOutBank = (float) ($movAgg->out_bank ?? 0);
+        $cashOutPetty = (float) ($movAgg->out_petty ?? 0);
 
         // Net Cash Flow Toko = Total Pemasukan Penjualan + Kas Masuk - Total Pengeluaran
         $totalInflow = $totalSales + $cashInTotal;

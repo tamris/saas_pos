@@ -32,6 +32,13 @@ class TelegramWebhookController extends Controller
             return response()->json(['ok' => false, 'message' => 'Telegram bot belum dikonfigurasi untuk tenant ini.'], 404);
         }
 
+        // Verify Telegram webhook secret token header (prevents forged webhook payloads)
+        $expectedSecret = hash_hmac('sha256', (string) $setting->telegram_bot_token, (string) config('app.key'));
+        $providedSecret = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');
+        if ($providedSecret === '' || ! hash_equals($expectedSecret, $providedSecret)) {
+            return response()->json(['ok' => false, 'message' => 'Invalid webhook secret token.'], 403);
+        }
+
         // Bind tenant-isolated credentials to runtime config (never fall back to global .env)
         config([
             'services.telegram.bot_token' => $setting->telegram_bot_token,

@@ -485,7 +485,9 @@ class OpenBillController extends Controller
 
                 'success' => false,
 
-                'message' => 'Gagal menyimpan Open Bill: ' . $e->getMessage(),
+                'message' => config('app.debug')
+                    ? 'Gagal menyimpan Open Bill: ' . $e->getMessage()
+                    : 'Terjadi kesalahan sistem saat menyimpan Open Bill.',
 
             ], 500);
 

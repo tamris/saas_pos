@@ -16,7 +16,13 @@ class Setting extends Model
     public const QR_MODE_FEEDBACK = 'feedback';
     public const QR_MODE_NONE = 'none';
     
-    protected $guarded = []; // Biar semua kolom bisa diisi
+    protected $guarded = ['id', 'tenant_id'];
+
+    protected $hidden = [
+        'midtrans_server_key',
+        'telegram_bot_token',
+        'wifi_password',
+    ];
 
     protected $casts = [
         'tax_enabled' => 'boolean',

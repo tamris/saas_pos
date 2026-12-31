@@ -99,6 +99,8 @@ class ShiftController extends Controller
 
             'starting_cash' => 'required|numeric|min:0',
 
+            'start_time' => 'nullable|date',
+
         ]);
 
         if ($validator->fails()) {
@@ -215,6 +217,8 @@ class ShiftController extends Controller
             'actual_cash' => 'required|numeric|min:0',
 
             'notes' => 'nullable|string|max:500',
+
+            'end_time' => 'nullable|date',
 
         ]);
 

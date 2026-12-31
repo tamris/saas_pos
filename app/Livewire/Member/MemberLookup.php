@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Models\Transaction;
 use App\Support\TenantContext;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -39,6 +40,14 @@ class MemberLookup extends Component
 
     public function lookup(): void
     {
+        $rateKey = 'member-lookup:' . $this->tenantId . ':' . request()->ip();
+        if (RateLimiter::tooManyAttempts($rateKey, 15)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            $this->addError('phone', "Terlalu banyak percobaan. Silakan coba lagi dalam {$seconds} detik.");
+            return;
+        }
+        RateLimiter::hit($rateKey, 60);
+
         $digits = preg_replace('/\D+/', '', $this->phone);
 
         if (strlen($digits) < 8) {

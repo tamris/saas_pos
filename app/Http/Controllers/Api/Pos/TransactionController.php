@@ -221,6 +221,14 @@ class TransactionController extends Controller
             ], 404);
         }
 
+        $user = $request->user();
+        if ($user && in_array($user->role, ['kasir', 'cashier'], true) && $transaction->user_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak berwenang mengubah transaksi milik kasir lain.',
+            ], 403);
+        }
+
         if ($transaction->status !== 'completed') {
             return response()->json([
                 'success' => false,
@@ -295,7 +303,9 @@ class TransactionController extends Controller
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengubah metode pembayaran: ' . $e->getMessage(),
+                'message' => config('app.debug')
+                    ? 'Gagal mengubah metode pembayaran: ' . $e->getMessage()
+                    : 'Terjadi kesalahan sistem saat mengubah metode pembayaran.',
             ], 500);
         }
     }

@@ -38,6 +38,7 @@ class AppReleaseController extends Controller
 
         if (!$release || !$release->hasDownloadSource()) {
             return response()->json([
+                'success' => false,
                 'status' => 'empty',
                 'message' => 'Belum ada rilis aplikasi kasir yang aktif.',
                 'data' => null,
@@ -45,6 +46,7 @@ class AppReleaseController extends Controller
         }
 
         return response()->json([
+            'success' => true,
             'status' => 'success',
             'data' => [
                 'version' => $release->version,
