@@ -3,6 +3,10 @@
 @section('title', 'Tak Kasirin - Sistem POS, Resep & HPP untuk Coffee Shop, Restoran & F&B')
 
 @section('content')
+@php
+    $trialPlan = \App\Models\PlatformSetting::trialPlan();
+    $trialDays = \App\Models\PlatformSetting::trialDays();
+@endphp
 <div class="min-h-screen flex flex-col"
      x-data="{
          activeSection: '',
@@ -88,7 +92,7 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                     <a href="{{ route('register') }}"
                        class="px-6 py-3.5 rounded-xl bg-[#102F15] hover:bg-[#194320] text-white text-sm font-semibold text-center transition-colors inline-flex items-center justify-center gap-2">
-                        <span>Mulai Trial 14 Hari</span>
+                        <span>Mulai Trial {{ $trialDays }} Hari</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
                     </a>
                     <a href="#harga"
@@ -98,7 +102,7 @@
                 </div>
 
                 <p class="text-xs text-stone-500 pt-1">
-                    Gratis 14 hari tanpa kartu kredit &middot; Setup 5 menit &middot; Siap pakai di tablet Android
+                    Gratis {{ $trialDays }} hari tanpa kartu kredit &middot; Setup 5 menit &middot; Siap pakai di tablet Android
                 </p>
             </div>
 
@@ -363,7 +367,7 @@
                 <div class="space-y-2">
                     <span class="font-mono text-xs text-stone-400">LANGKAH 01</span>
                     <h3 class="font-bold text-base text-[#141A18]">Daftar &amp; Aktifkan Kafe</h3>
-                    <p class="text-sm text-stone-600 leading-relaxed">Buat akun owner dalam 30 detik. Ruang kerja kafe Anda langsung terisolasi dan aktif trial 14 hari.</p>
+                    <p class="text-sm text-stone-600 leading-relaxed">Buat akun owner dalam 30 detik. Ruang kerja kafe Anda langsung terisolasi dan aktif trial {{ $trialDays }} hari.</p>
                 </div>
                 <div class="space-y-2">
                     <span class="font-mono text-xs text-stone-400">LANGKAH 02</span>
@@ -422,15 +426,18 @@
                                 @endif
                             </div>
 
+                            @php
+                                $isTrialPlan = $trialPlan && $plan->id === $trialPlan->id;
+                            @endphp
                             <div class="mt-5">
-                                @if ($plan->slug === 'starter')
+                                @if ($isTrialPlan)
                                     <div x-show="cycle === 'monthly'">
                                         <div class="text-xs line-through tabular-nums text-stone-400">
                                             Rp {{ number_format($monthlyPrice, 0, ',', '.') }}/bulan
                                         </div>
                                         <div class="flex items-baseline gap-1.5">
-                                            <span class="text-3xl font-extrabold tracking-tight text-[#102F15]">Gratis</span>
-                                            <span class="text-xs font-semibold text-emerald-700">14 hari pertama</span>
+                                            <span class="text-3xl font-extrabold tracking-tight {{ $isPro ? 'text-[#D8CBB7]' : 'text-[#102F15]' }}">Gratis</span>
+                                            <span class="text-xs font-semibold {{ $isPro ? 'text-emerald-300' : 'text-emerald-700' }}">{{ $trialDays }} hari pertama</span>
                                         </div>
                                     </div>
                                     <div x-show="cycle === 'yearly'" x-cloak>
@@ -439,9 +446,9 @@
                                         </div>
                                         <div class="flex items-baseline gap-1">
                                             <span class="text-3xl font-extrabold tracking-tight tabular-nums">Rp {{ number_format($yearlyPrice, 0, ',', '.') }}</span>
-                                            <span class="text-xs text-stone-500">/tahun</span>
+                                            <span class="text-xs {{ $isPro ? 'text-stone-300' : 'text-stone-500' }}">/tahun</span>
                                         </div>
-                                        <div class="mt-1 text-[11px] font-semibold text-emerald-700">Termasuk gratis 14 hari pertama</div>
+                                        <div class="mt-1 text-[11px] font-semibold {{ $isPro ? 'text-emerald-300' : 'text-emerald-700' }}">Termasuk gratis {{ $trialDays }} hari pertama</div>
                                     </div>
                                 @else
                                     <div x-show="cycle === 'yearly'" x-cloak class="text-xs line-through tabular-nums {{ $isPro ? 'text-stone-400' : 'text-stone-400' }}">
@@ -484,7 +491,7 @@
 
                         <a :href="'{{ route('register', ['plan' => $plan->id]) }}&cycle=' + cycle"
                            class="mt-8 block text-center py-3 px-4 rounded-xl text-sm font-semibold transition-colors {{ $isPro ? 'bg-[#D8CBB7] hover:bg-white text-[#0D1A0F]' : 'bg-[#141A18] hover:bg-[#102F15] text-white' }}">
-                            {{ $plan->slug === 'starter' ? 'Coba Gratis 14 Hari' : 'Mulai dengan ' . $plan->name }}
+                            {{ $isTrialPlan ? "Coba Gratis {$trialDays} Hari" : 'Mulai dengan ' . $plan->name }}
                         </a>
                     </div>
                 @endforeach
@@ -518,7 +525,7 @@
                     <span class="font-display font-extrabold text-[#D8CBB7]">hari ini?</span>
                 </h2>
                 <p class="mt-4 text-sm sm:text-[15px] text-stone-300 max-w-lg mx-auto leading-relaxed">
-                    Coba langsung Apps Kasir Offline-First,  cetak multi-printer, Web Back Office, resep, dan HPP selama 14 hari gratis.
+                    Coba langsung Apps Kasir Offline-First, cetak multi-printer, Web Back Office, resep, dan HPP selama {{ $trialDays }} hari gratis.
                 </p>
                 <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <a href="{{ route('register') }}"
@@ -570,7 +577,9 @@
                         </a>
                     </li>
                     <li>
-                        @php($supportEmail = \App\Models\PlatformSetting::supportEmail())
+                        @php
+                            $supportEmail = \App\Models\PlatformSetting::supportEmail();
+                        @endphp
                         <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ urlencode($supportEmail) }}&su={{ urlencode('Pertanyaan tentang Tak Kasirin') }}"
                            target="_blank"
                            rel="noopener noreferrer"
