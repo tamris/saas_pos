@@ -22,17 +22,17 @@
                 <div class="xl:col-span-7 2xl:col-span-8" x-data="{ activeTab: 'store' }">
                     <div class="bg-white dark:bg-[#141A18] rounded-xl border border-stone-200/80 dark:border-white/10 overflow-hidden transition-colors">
 
-                        <div class="px-5 sm:px-6 pt-2 pb-0 border-b border-stone-200/80 dark:border-white/10">
+                        <div class="px-3 sm:px-6 pt-2 pb-0 border-b border-stone-200/80 dark:border-white/10">
                             {{-- 3-Tab Navigation --}}
-                            <div class="flex items-center gap-1 overflow-x-auto -mb-px">
+                            <div class="flex items-center gap-0.5 sm:gap-1 overflow-x-auto -mb-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                                 <button type="button" @click="activeTab = 'store'"
                                     :class="activeTab === 'store' ? 'border-[#102F15] dark:border-[#D8CBB7] text-stone-900 dark:text-white font-semibold' : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'"
-                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer">
+                                    class="px-2.5 sm:px-3.5 py-2.5 text-[11px] sm:text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer">
                                     Toko &amp; Struk
                                 </button>
                                 <button type="button" @click="activeTab = 'tax_loyalty'"
                                     :class="activeTab === 'tax_loyalty' ? 'border-[#102F15] dark:border-[#D8CBB7] text-stone-900 dark:text-white font-semibold' : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'"
-                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+                                    class="px-2.5 sm:px-3.5 py-2.5 text-[11px] sm:text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
                                     <span>Pajak &amp; Loyalty</span>
                                     @if(! (current_tenant()?->hasFeature('loyalty') ?? false))
                                         <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
@@ -40,8 +40,9 @@
                                 </button>
                                 <button type="button" @click="activeTab = 'telegram'"
                                     :class="activeTab === 'telegram' ? 'border-[#102F15] dark:border-[#D8CBB7] text-stone-900 dark:text-white font-semibold' : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'"
-                                    class="px-3.5 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
-                                    <span>Telegram Owner</span>
+                                    class="px-2.5 sm:px-3.5 py-2.5 text-[11px] sm:text-xs border-b-2 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+                                    <span>Telegram</span>
+                                    <span class="hidden sm:inline">Owner</span>
                                     @if(! (current_tenant()?->hasFeature('telegram') ?? false))
                                         <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">PRO</span>
                                     @endif
@@ -63,25 +64,25 @@
                             <div x-data="{ copied: false, showQrModal: false, code: @js(current_tenant()->slug) }"
                                  class="rounded-2xl bg-[#EBF2EC]/60 dark:bg-white/[0.03] border border-[#102F15]/15 dark:border-white/10 overflow-hidden">
                                 {{-- Top Row: Kode Outlet --}}
-                                <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
                                         <div class="text-[11px] font-semibold uppercase tracking-wider text-[#102F15] dark:text-[#D8CBB7]">Kode Outlet (Login Apps Kasir)</div>
                                         <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Masukkan kode ini di layar awal Aplikasi Tablet Kasir sebelum login PIN.</p>
                                     </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <code class="px-3.5 py-2 rounded-lg bg-white dark:bg-[#1B2220] border border-stone-200 dark:border-white/10 font-mono text-xs font-bold text-[#102F15] dark:text-[#D8CBB7] tracking-wide" x-text="code"></code>
+                                    <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                                        <code class="flex-1 sm:flex-none text-center px-3.5 py-2 rounded-lg bg-white dark:bg-[#1B2220] border border-stone-200 dark:border-white/10 font-mono text-xs font-bold text-[#102F15] dark:text-[#D8CBB7] tracking-wide" x-text="code"></code>
                                         <button type="button"
                                                 @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
-                                                class="px-3.5 py-2 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white dark:text-[#0D1A0F] text-white text-xs font-semibold transition cursor-pointer">
+                                                class="px-4 py-2 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white dark:text-[#0D1A0F] text-white text-xs font-semibold transition cursor-pointer shrink-0">
                                             <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
                                         </button>
                                     </div>
                                 </div>
 
                                 {{-- Bottom Row: Download APK & Scannable QR --}}
-                                <div class="px-5 py-4 border-t border-[#102F15]/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+                                <div class="px-4 sm:px-5 py-4 border-t border-[#102F15]/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
                                     @if($latestApk && $latestApk->hasDownloadSource())
-                                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                                        <div class="flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-5 text-center sm:text-left">
                                             <button type="button"
                                                     @click="showQrModal = true"
                                                     title="Klik untuk memperbesar QR Code"
@@ -95,25 +96,25 @@
                                                 </span>
                                             </button>
 
-                                            <div class="flex-1 min-w-0 space-y-2.5">
-                                                <div class="flex flex-wrap items-center gap-2">
+                                            <div class="flex-1 min-w-0 w-full space-y-2.5">
+                                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                                     <span class="text-sm font-semibold text-stone-900 dark:text-white">Download Aplikasi Kasir (Android)</span>
                                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#102F15]/10 dark:bg-[#D8CBB7]/15 text-[#102F15] dark:text-[#D8CBB7]">
                                                         v{{ $latestApk->version }}@if($latestApk->formattedFileSize()) · {{ $latestApk->formattedFileSize() }}@endif
                                                     </span>
                                                 </div>
-                                                <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-xl">
-                                                    Scan QR di samping pakai kamera tablet kasir, atau klik tombol di bawah. Izinkan <strong class="text-stone-800 dark:text-stone-200">Install dari sumber tidak dikenal</strong>, lalu masukkan Kode Outlet &amp; PIN kasir.
+                                                <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-xl mx-auto sm:mx-0">
+                                                    Scan QR pakai kamera tablet kasir, atau klik tombol di bawah. Izinkan <strong class="text-stone-800 dark:text-stone-200">Install dari sumber tidak dikenal</strong>, lalu masukkan Kode Outlet &amp; PIN kasir.
                                                 </p>
-                                                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 pt-1">
                                                     <a href="{{ $apkDownloadUrl }}"
-                                                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white text-white dark:text-[#0D1A0F] text-xs font-semibold transition">
+                                                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg bg-[#102F15] hover:bg-[#194320] dark:bg-[#D8CBB7] dark:hover:bg-white text-white dark:text-[#0D1A0F] text-xs font-semibold transition">
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                                         Download APK v{{ $latestApk->version }}
                                                     </a>
                                                     <button type="button"
                                                             @click="showQrModal = true"
-                                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-stone-50 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 text-xs font-semibold transition cursor-pointer">
+                                                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-stone-50 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 text-xs font-semibold transition cursor-pointer">
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
                                                         Perbesar QR
                                                     </button>
