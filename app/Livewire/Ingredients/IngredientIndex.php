@@ -16,7 +16,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
-#[Title('Bahan Baku & Stok Opname - Noli Coffee & Space')]
+#[Title('Bahan Baku & Stok Opname - TakKasirin')]
 class IngredientIndex extends Component
 {
     use WithPagination;

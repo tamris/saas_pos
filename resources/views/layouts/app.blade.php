@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    {{-- Tailwind CSS CDN & Exact Theme Config from noli_coffee --}}
+    {{-- Tailwind CSS CDN & Theme Config --}}
     <script src="https://cdn.tailwindcss.com" data-navigate-once></script>
     <script data-navigate-once>
         tailwind.config = {

@@ -19,7 +19,7 @@ class Article extends Model
     public const STATUS_PUBLISHED = 'published';
 
     public const CATEGORIES = [
-        'Cerita Noli',
+        'Cerita Kami',
         'Kopi & Menu',
         'Rekomendasi Slawi',
         'WFC & Nongkrong',
@@ -110,7 +110,7 @@ class Article extends Model
     {
         $meta = trim((string) $this->meta_title);
 
-        return $meta !== '' ? $meta : ($this->title . ' - Noli Coffee & Space');
+        return $meta !== '' ? $meta : ($this->title . ' - TakKasirin');
     }
 
     public function getSeoDescriptionAttribute(): string
@@ -132,7 +132,7 @@ class Article extends Model
     {
         $base = Str::slug($source);
         if ($base === '') {
-            $base = 'artikel-noli-' . Str::lower(Str::random(6));
+            $base = 'artikel-' . Str::lower(Str::random(6));
         }
 
         $slug = $base;

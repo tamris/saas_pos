@@ -472,7 +472,7 @@
 
             if ($qrMode === \App\Models\Setting::QR_MODE_FEEDBACK && $transaction->status !== 'pending') {
                 $receiptQrUrl = \App\Models\Setting::getFeedbackUrl();
-                $receiptQrTitle = 'BANTU NOLI JADI LEBIH BAIK!';
+                $receiptQrTitle = 'BANTU KAMI JADI LEBIH BAIK!';
                 $receiptQrSubtitle = 'Scan QR untuk kasih masukan:';
             } elseif (
                 $qrMode === \App\Models\Setting::QR_MODE_LOYALTY

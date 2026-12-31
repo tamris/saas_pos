@@ -3,7 +3,7 @@
 @endphp
 
 <div class="space-y-3 max-w-[1680px] w-full mx-auto">
-    {{-- 1. SLIM SHIFT & UTILITY STRIP (100% noli_coffee) --}}
+    {{-- 1. SLIM SHIFT & UTILITY STRIP --}}
     <div class="bg-white dark:bg-[#141A18] rounded-xl px-3.5 py-2.5 border border-stone-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors">
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs min-w-0">
             @if ($activeShift)
@@ -78,7 +78,7 @@
                 </div>
             </div>
 
-            {{-- Scrollable Product Grid (100% noli_coffee card style) --}}
+            {{-- Scrollable Product Grid --}}
             <div class="flex-1 overflow-y-auto pr-0.5 pb-6 min-h-0">
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
                     @forelse($products as $product)
@@ -138,7 +138,7 @@
             </div>
         </div>
 
-        {{-- RIGHT COLUMN: ORDER & CART PANEL (100% noli_coffee) --}}
+        {{-- RIGHT COLUMN: ORDER & CART PANEL --}}
         <aside class="md:col-span-5 xl:col-span-4 bg-white dark:bg-[#141A18] rounded-xl border border-stone-200/80 dark:border-white/10 flex flex-col md:h-[calc(100vh-10rem)] overflow-hidden transition-colors">
             {{-- Cart Header + Order Context --}}
             <div class="p-3.5 border-b border-stone-200/80 dark:border-white/10 space-y-3 shrink-0">

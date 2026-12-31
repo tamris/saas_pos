@@ -79,7 +79,7 @@
             </button>
         </div>
 
-        {{-- Navigation (100% noli_coffee structure, SaaS role-based) --}}
+        {{-- Navigation (SaaS role-based) --}}
         <nav class="sidebar-nav flex-1 px-3 py-3 space-y-3.5 overflow-y-auto overflow-x-hidden">
             @if(!$isTenantActive)
                 {{-- Saat langganan belum aktif / expired, hanya Langganan & Tagihan yang bisa diakses --}}

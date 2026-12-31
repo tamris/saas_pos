@@ -884,7 +884,7 @@
                                     <div class="divider"></div>
                                     <div class="text-center my-1.5 space-y-1">
                                         @if ($receipt_qr_mode === \App\Models\Setting::QR_MODE_FEEDBACK)
-                                            <div class="text-[9.5px] font-bold">BANTU NOLI JADI LEBIH BAIK!</div>
+                                            <div class="text-[9.5px] font-bold">BANTU KAMI JADI LEBIH BAIK!</div>
                                             <div class="text-[8.5px]">Scan QR untuk kasih masukan (30 dtk)</div>
                                         @else
                                             <div class="text-[9.5px] font-bold">KLAIM POIN BELANJAAN INI!</div>

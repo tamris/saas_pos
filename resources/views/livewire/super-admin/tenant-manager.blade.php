@@ -39,7 +39,7 @@
         </div>
     @endif
 
-    {{-- Unified Back-Office Card (Exact noli_coffee Table Pattern) --}}
+    {{-- Unified Back-Office Card --}}
     <div class="bg-white dark:bg-[#141A18] rounded-xl border border-stone-200/80 dark:border-white/10 overflow-hidden">
         {{-- Compact Single-Row Toolbar (Exact Back Office Style) --}}
         <div class="px-4 py-3 border-b border-stone-200/80 dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
