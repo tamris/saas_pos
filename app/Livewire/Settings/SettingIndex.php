@@ -237,6 +237,8 @@ class SettingIndex extends Component
             'receipt_qr_url' => $this->receipt_qr_enabled ? 'required|url|max:500' : 'nullable|url|max:500',
             'receipt_qr_label' => 'nullable|string|max:80',
         ], [
+            'shop_name.required' => 'Nama toko wajib diisi (lihat tab Toko & Struk).',
+            'address.required' => 'Alamat toko wajib diisi terlebih dahulu (lihat tab Toko & Struk).',
             'receipt_qr_url.required' => 'Link tujuan QR wajib diisi saat QR di Struk aktif.',
             'receipt_qr_url.url' => 'Format link QR tidak valid (awalan harus https:// atau http://).',
         ]);

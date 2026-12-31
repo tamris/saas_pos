@@ -52,6 +52,17 @@
 
                         <form wire:submit.prevent="update" class="p-5 sm:p-6">
 
+                            @if ($errors->any())
+                                <div class="mb-5 rounded-xl border border-rose-500/30 bg-rose-50 dark:bg-rose-950/35 px-4 py-3 text-xs text-rose-700 dark:text-rose-200 space-y-1">
+                                    <div class="font-bold">Gagal menyimpan pengaturan:</div>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
                             {{-- TAB 1: TOKO & STRUK --}}
                             <div x-show="activeTab === 'store'" class="space-y-7">
 
