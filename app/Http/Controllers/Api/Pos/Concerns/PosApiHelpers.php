@@ -125,11 +125,20 @@ trait PosApiHelpers
             $receiptQr['subtitle'] = 'Scan QR untuk kumpulkan poin';
         }
 
+        $shopLogoUrl = null;
+        if (($setting->show_logo_receipt ?? true) && !empty($setting->shop_logo)) {
+            $shopLogoUrl = Str::startsWith($setting->shop_logo, 'http')
+                ? $setting->shop_logo
+                : asset('storage/' . $setting->shop_logo);
+        }
+
         return [
             'header' => [
-                'shop_name' => $setting->shop_name ?? 'POS Cafe',
+                'shop_name' => $setting->shop_name ?? 'TakKasirin',
                 'address' => $setting->address ?? '',
                 'phone' => $setting->phone ?? '',
+                'logo_url' => $shopLogoUrl,
+                'shop_logo_url' => $shopLogoUrl,
             ],
             'invoice_number' => $transaction->invoice_number,
             'date' => $transaction->created_at->format('d/m/Y H:i'),
