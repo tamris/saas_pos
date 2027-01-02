@@ -52,7 +52,7 @@
     </template>
 
     <aside id="sidebar" aria-label="Navigasi Utama" @mouseleave="hideTip()"
-        class="fixed inset-y-0 left-0 z-50 w-[15.5rem] bg-white dark:bg-[#121716] border-r border-stone-200/80 dark:border-white/10 flex flex-col h-screen"
+        class="fixed inset-y-0 left-0 z-50 w-[15.5rem] bg-white dark:bg-[#121716] border-r border-stone-200/80 dark:border-white/10 flex flex-col h-[100dvh] max-h-[100dvh]"
         :class="{ 'mobile-open': mobileSidebarOpen }">
 
         {{-- Brand Header (Dynamic per Tenant) --}}
@@ -80,7 +80,7 @@
         </div>
 
         {{-- Navigation (SaaS role-based) --}}
-        <nav class="sidebar-nav flex-1 px-3 py-3 space-y-3.5 overflow-y-auto overflow-x-hidden">
+        <nav class="sidebar-nav flex-1 min-h-0 px-3 py-3 space-y-3.5 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y" style="-webkit-overflow-scrolling: touch;">
             @if(!$isTenantActive)
                 {{-- Saat langganan belum aktif / expired, hanya Langganan & Tagihan yang bisa diakses --}}
                 <div class="sidebar-group space-y-0.5">
@@ -268,7 +268,7 @@
         </nav>
 
         {{-- Bottom Profile Card --}}
-        <div class="sidebar-profile-wrap p-3 border-t border-stone-200/80 dark:border-white/10 shrink-0">
+        <div class="sidebar-profile-wrap p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-stone-200/80 dark:border-white/10 shrink-0">
             <div class="sidebar-profile-card flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-7 h-7 rounded-full bg-[#102F15] dark:bg-[#D8CBB7] text-white dark:text-[#0D1A0F] text-xs font-semibold flex items-center justify-center shrink-0">

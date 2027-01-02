@@ -113,7 +113,7 @@
 
     {{-- Super Admin Sidebar (Exact Back Office Vibes) --}}
     <aside id="sidebar"
-           class="fixed inset-y-0 left-0 z-50 w-[15.5rem] bg-white dark:bg-[#121716] border-r border-stone-200/80 dark:border-white/10 flex flex-col h-screen"
+           class="fixed inset-y-0 left-0 z-50 w-[15.5rem] bg-white dark:bg-[#121716] border-r border-stone-200/80 dark:border-white/10 flex flex-col h-[100dvh] max-h-[100dvh]"
            :class="{ 'mobile-open': mobileSidebarOpen }">
         <div class="sidebar-brand flex items-center justify-between h-14 px-4 border-b border-stone-200/80 dark:border-white/10 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0">
@@ -130,7 +130,7 @@
             $adminLinkActive = 'bg-[#102F15] text-white dark:bg-[#D8CBB7] dark:text-[#0D1A0F] font-medium shadow-2xs';
             $adminLinkIdle = 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 dark:text-stone-400 dark:hover:text-stone-100 dark:hover:bg-white/5';
         @endphp
-        <nav class="flex-1 px-3 py-3 space-y-3.5 overflow-y-auto">
+        <nav class="flex-1 min-h-0 px-3 py-3 space-y-3.5 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y" style="-webkit-overflow-scrolling: touch;">
             <div class="space-y-0.5">
                 <p class="sidebar-group-title px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500">Platform SaaS</p>
 
